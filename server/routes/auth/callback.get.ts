@@ -46,7 +46,7 @@
  *
  * ─── SIDE EFFECTS ────────────────────────────────────────────────────────────────────────────────────────────────────
  *
- *   • Sets a short-lived sealed OAuth cookie at sign-in and clears it on callback.
+ *   • Sets a short-lived sealed OAuth cookie at sign-in and clears it after a matching callback.
  *   • Replaces the user session after a valid exchange and retains explicit email verification server-side.
  *
  * ─── SEE ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -82,10 +82,15 @@ export default defineEventHandler(async (event: H3Event): Promise<void> => {
   const oauthSession: SessionManager<IGoogleOAuthState> = await useGoogleOAuthSession(event);
   let authorizationState: string | undefined;
   if (isCallback) {
-    // Consume the browser's state before any exchange, including callbacks reporting denied consent.
+    // A stale callback must leave the current authorization attempt intact.
     const expected: string | undefined = oauthSession.data.state;
+    if (typeof state !== 'string' || !expected || state !== expected) {
+      return sendRedirect(event, '/?auth=error');
+    }
+
+    // Consume matching state before any exchange, including callbacks reporting denied consent.
     await oauthSession.clear();
-    if (typeof state !== 'string' || !expected || state !== expected || typeof code !== 'string' || !code || error) {
+    if (typeof code !== 'string' || !code || error) {
       return sendRedirect(event, '/?auth=error');
     }
   } else {

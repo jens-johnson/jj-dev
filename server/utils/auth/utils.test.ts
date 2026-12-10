@@ -116,16 +116,23 @@ describe(getTestFileName(import.meta.url), (): void => {
   });
 
   describe(symbolName(callback), (): void => {
-    it('rejects a callback with mismatched state before calling Google', async (): Promise<void> => {
+    it('rejects mismatched state without calling Google or clearing the current cookie', async (): Promise<void> => {
       const provider = stubGoogle(true);
-      const { cookie } = await startOAuth();
+      const { cookie, state } = await startOAuth();
       const response: Response = await requestOAuth(
         new Request('https://example.test/auth/callback?code=test-code&state=wrong-state', { headers: { cookie } }),
       );
 
       expect(response.headers.get('location')).toBe('/?auth=error');
-      expect(response.headers.getSetCookie()).toEqual([expect.stringMatching(/^__Host-jj-google-oauth=;/u)]);
+      expect(response.headers.getSetCookie()).toEqual([]);
       expect(provider).toHaveBeenCalledTimes(1);
+
+      const matchingResponse: Response = await requestOAuth(
+        new Request(`https://example.test/auth/callback?code=test-code&state=${state}`, { headers: { cookie } }),
+      );
+
+      expect(matchingResponse.headers.get('location')).toBe('/');
+      expect(matchingResponse.headers.getSetCookie()).toEqual([expect.stringMatching(/^__Host-jj-google-oauth=;/u)]);
     });
 
     it('rejects the correct state when it comes from a different browser', async (): Promise<void> => {
@@ -161,6 +168,38 @@ describe(getTestFileName(import.meta.url), (): void => {
   });
 
   describe(symbolName(requireAdmin), (): void => {
+    it('denies legacy admin access until verified sign-in renews the session for the same email', async (): Promise<void> => {
+      const session: UserSessionRequired = {
+        id: 'test-session',
+        isAdmin: true,
+        loggedInAt: 1,
+        user: {
+          email: ADMIN_EMAIL,
+          name: 'Test admin',
+          sub: 'test-google-subject',
+        },
+      };
+      vi.stubGlobal('requireUserSession', vi.fn().mockResolvedValue(session));
+      vi.stubGlobal(
+        'replaceUserSession',
+        vi.fn(
+          (_event: H3Event, data: Partial<UserSessionRequired>): UserSessionRequired => Object.assign(session, data),
+        ),
+      );
+      const request: ReturnType<typeof toWebHandler> = toWebHandler(createApp().use(defineEventHandler(requireAdmin)));
+
+      expect((await request(new Request('https://example.test/'))).status).toBe(403);
+
+      stubGoogle(true);
+      const { cookie, state } = await startOAuth();
+      const response: Response = await requestOAuth(
+        new Request(`https://example.test/auth/callback?code=test-code&state=${state}`, { headers: { cookie } }),
+      );
+
+      expect(response.headers.get('location')).toBe('/');
+      expect((await request(new Request('https://example.test/'))).status).toBe(200);
+    });
+
     it('checks the current allow-list even when the session was previously admin', async (): Promise<void> => {
       const session: UserSessionRequired = {
         id: 'test-session',
