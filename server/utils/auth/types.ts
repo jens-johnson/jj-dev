@@ -39,3 +39,13 @@ export interface IGoogleUser {
   /* The account's avatar URL */
   picture?: string;
 }
+
+/**
+ * An interface representing the state stored in the sealed Google OAuth cookie
+ * @public
+ * @interface
+ */
+export interface IGoogleOAuthState {
+  /* The random value Google must return to the browser that began the flow */
+  state?: string;
+}
