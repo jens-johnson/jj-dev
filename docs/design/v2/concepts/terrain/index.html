@@ -1,0 +1,702 @@
+<!doctype html>
+<html
+  lang="en"
+  data-kind="terrain"
+  data-theme="day"
+>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Field station — Jens Johnson / concept</title>
+    <style>
+      @font-face {
+        font-family: Fraunces;
+        src: url(../../vendor/Fraunces-Variable.ttf);
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(../../vendor/IBMPlexMono-Regular.ttf);
+        font-display: swap;
+      }
+      :root {
+        --sky: #d8e4bf;
+        --ink: #18291f;
+        --quiet: #254332;
+        --scene: #b7cca1;
+        --line: #365a3e;
+        --glow: #709962;
+        --surface: #eff2dd;
+      }
+      html[data-theme='sunset'] {
+        --sky: #8f5545;
+        --ink: #fff1df;
+        --quiet: #ffecdc;
+        --scene: #7a4438;
+        --line: #ffc997;
+        --glow: #ffad70;
+        --surface: #55342f;
+      }
+      html[data-theme='night'] {
+        --sky: #102623;
+        --ink: #f2f7dc;
+        --quiet: #d7ead4;
+        --scene: #0a1a1a;
+        --line: #9eecc1;
+        --glow: #b3ffbb;
+        --surface: #132d28;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--sky);
+        font-family: Fraunces, Georgia, serif;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.3em;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 5px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 70% 60%, var(--scene), transparent 70%);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        background: linear-gradient(90deg, var(--sky) 0%, transparent 68%);
+        opacity: 0.67;
+      }
+      header,
+      main {
+        position: relative;
+        z-index: 2;
+      }
+      header {
+        z-index: 4;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 28px 5vw;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .brand i {
+        color: var(--glow);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font:
+          12px Plex,
+          monospace;
+      }
+      nav a {
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .themes {
+        display: flex;
+        gap: 4px;
+      }
+      .themes button {
+        border: 0;
+        background: transparent;
+        padding: 8px 6px;
+        font:
+          11px Plex,
+          monospace;
+      }
+      .themes button[aria-pressed='true'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 5px;
+      }
+      .hero {
+        min-height: 100svh;
+        padding: clamp(145px, 22vh, 230px) 7vw 9vh;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .eyebrow,
+      .micro {
+        font:
+          12px/1.5 Plex,
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .eyebrow {
+        margin: 0 0 20px;
+      }
+      h1 {
+        font-size: clamp(5rem, 12vw, 12rem);
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        line-height: 0.92;
+        margin: 0;
+        max-width: 9ch;
+      }
+      h1 em {
+        font-weight: 300;
+      }
+      .intro {
+        font-size: clamp(18px, 2vw, 25px);
+        line-height: 1.35;
+        max-width: 28ch;
+        margin: 35px 0 28px;
+      }
+      .cta {
+        display: inline-block;
+        border-bottom: 1px solid currentColor;
+        padding-bottom: 8px;
+        text-decoration: none;
+        font:
+          13px Plex,
+          monospace;
+      }
+      .cta:hover {
+        letter-spacing: 0.05em;
+      }
+      .scroll {
+        margin-top: 56px;
+      }
+      .first {
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 10vh 7vw;
+        max-width: 850px;
+      }
+      .first h2 {
+        font-size: clamp(3.5rem, 7vw, 7rem);
+        line-height: 0.92;
+        letter-spacing: -0.06em;
+        font-weight: 400;
+        margin: 25px 0;
+      }
+      .first p:not(.micro) {
+        font-size: clamp(20px, 2.2vw, 28px);
+        line-height: 1.4;
+        max-width: 30ch;
+      }
+      .prototypenote {
+        position: absolute;
+        right: 5vw;
+        bottom: 4vh;
+        max-width: 200px;
+        text-align: right;
+      }
+      .first .cta {
+        margin-top: 20px;
+        align-self: flex-start;
+      }
+      .scene-labels {
+        position: fixed;
+        z-index: 2;
+        right: 7vw;
+        top: 27vh;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        font:
+          12px Plex,
+          monospace;
+        pointer-events: none;
+      }
+      .scene-labels span:before {
+        content: '✳';
+        margin-right: 8px;
+        color: var(--glow);
+      }
+      html[data-kind='terrain'] .scene-labels {
+        display: none;
+      }
+      html[data-kind='terrain'][data-theme='night'] .scene-labels {
+        display: flex;
+      }
+      html[data-kind='specimen'] .scene-labels {
+        display: none;
+      }
+      html[data-kind='mycelium'] {
+        --sky: #d2dbb9;
+        --scene: #a2be90;
+      }
+      html[data-kind='mycelium'][data-theme='sunset'] {
+        --sky: #694639;
+        --scene: #7a4935;
+      }
+      html[data-kind='mycelium'][data-theme='night'] {
+        --sky: #071f1b;
+        --scene: #164237;
+      }
+      html[data-kind='specimen'] {
+        --sky: #efe4c7;
+        --scene: #d3c79f;
+      }
+      html[data-kind='specimen'][data-theme='sunset'] {
+        --sky: #a45a46;
+        --scene: #77402f;
+      }
+      html[data-kind='specimen'][data-theme='night'] {
+        --sky: #182d32;
+        --scene: #244740;
+      }
+      html[data-kind='mycelium'] .scrim {
+        background: linear-gradient(105deg, var(--sky), transparent 80%);
+        opacity: 0.76;
+      }
+      html[data-kind='specimen'] .hero {
+        align-items: center;
+        text-align: center;
+      }
+      html[data-kind='specimen'] h1 {
+        max-width: none;
+        font-size: clamp(4rem, 10vw, 10rem);
+      }
+      html[data-kind='specimen'] .intro {
+        max-width: 35ch;
+      }
+      html[data-kind='specimen'] .scrim {
+        background: var(--sky);
+        opacity: 0.72;
+      }
+      html[data-kind='specimen'] .hero h1 {
+        text-shadow: 0 1px 18px var(--sky);
+      }
+      @media (max-width: 700px) {
+        .scene-labels {
+          right: 6vw;
+          top: 20vh;
+          gap: 8px;
+          font-size: 10px;
+        }
+        header {
+          padding: 20px 6vw;
+          flex-wrap: wrap;
+        }
+        nav {
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .hero {
+          padding: 165px 6vw 60px;
+          min-height: 100svh;
+          justify-content: center;
+        }
+        h1 {
+          font-size: clamp(4rem, 18vw, 6.8rem);
+        }
+        .intro {
+          font-size: 19px;
+        }
+        .prototypenote {
+          display: none;
+        }
+        .first {
+          padding: 12vh 6vw;
+        }
+        .scrim {
+          opacity: 0.78;
+        }
+        html[data-kind='specimen'] h1 {
+          font-size: clamp(4rem, 15vw, 6rem);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="scene"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="scrim"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="scene-labels"
+      aria-hidden="true"
+    >
+      <span>Jenscraft</span><span>Metrics Publisher</span><span>Agent Workstation</span>
+    </div>
+    <header>
+      <a
+        class="brand"
+        href="#top"
+        >jens<i>.</i>johnson</a
+      >
+      <nav aria-label="Primary">
+        <a href="#work">Work</a><a href="https://jens-johnson.com/blog">Writing</a
+        ><a href="https://jens-johnson.com/lab">Lab</a>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Theme"
+        >
+          <button
+            data-theme-choice="day"
+            aria-pressed="true"
+          >
+            Day</button
+          ><button
+            data-theme-choice="sunset"
+            aria-pressed="false"
+          >
+            Sunset</button
+          ><button
+            data-theme-choice="night"
+            aria-pressed="false"
+          >
+            Night
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">FIELD STATION / JENS JOHNSON</p>
+        <h1>A place<br /><em>to build.</em></h1>
+        <p class="intro">
+          A software engineer, designer and creator in San Diego. A personal website, and a place to experiment.
+        </p>
+        <a
+          class="cta"
+          href="#work"
+          >Explore the work ↘</a
+        >
+        <p class="micro scroll">Scroll to explore ↓</p>
+        <p class="micro prototypenote">Interactive design study · procedural visual · not live data</p>
+      </section>
+      <section
+        class="first"
+        id="work"
+      >
+        <p class="micro">01 / SELECTED WORK</p>
+        <h2>Made to<br /><em>be explored.</em></h2>
+        <p>
+          jj-dev is a personal portfolio and writing space, designed and built from scratch with Nuxt 4 and a
+          three-theme design system.
+        </p>
+        <a
+          class="cta"
+          href="#top"
+          >Back to the beginning ↑</a
+        >
+      </section>
+    </main>
+    <script type="module">
+      const kind = document.documentElement.dataset.kind,
+        host = document.querySelector('#scene'),
+        reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let setTheme = () => {},
+        renderOnce = () => {};
+      document.querySelectorAll('[data-theme-choice]').forEach((b) =>
+        b.addEventListener('click', () => {
+          document.documentElement.dataset.theme = b.dataset.themeChoice;
+          document
+            .querySelectorAll('[data-theme-choice]')
+            .forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          setTheme(b.dataset.themeChoice);
+          renderOnce();
+        }),
+      );
+      // Allow the DOM and text to paint before loading graphics. A CSS atmosphere remains if WebGL fails.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(async () => {
+          try {
+            const T = await import('../../vendor/three.min.js');
+            const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1 : 1.5));
+            renderer.setSize(innerWidth, innerHeight);
+            renderer.setClearColor(0, 0);
+            host.appendChild(renderer.domElement);
+            const scene = new T.Scene(),
+              camera = new T.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+            camera.position.set(0, 8, 19);
+            camera.lookAt(0, 0, 0);
+            let group = new T.Group();
+            scene.add(group);
+            const mobile = innerWidth < 700;
+            let lines = [],
+              particles = null,
+              object = null,
+              wire = null,
+              pulse = null,
+              segments = null,
+              markers = null,
+              markerLinks = null;
+            const palettes = {
+              day: { line: 0x355f42, point: 0x537b46, object: 0x496e4c },
+              sunset: { line: 0xffc193, point: 0xffbd85, object: 0xc87f56 },
+              night: { line: 0x95edbe, point: 0xc2ffd6, object: 0x3a8d70 },
+            };
+            const mat = () => new T.LineBasicMaterial({ color: palettes.day.line, transparent: true, opacity: 0.76 });
+            if (kind === 'terrain') {
+              let count = mobile ? 28 : 48,
+                points = mobile ? 65 : 100;
+              for (let j = 0; j < count; j++) {
+                const vertices = [];
+                for (let i = 0; i < points; i++) {
+                  let x = (i / (points - 1) - 0.5) * 31,
+                    z = (j / (count - 1) - 0.5) * 25;
+                  let y =
+                    1.1 * Math.sin(x * 0.31 + z * 0.23) +
+                    0.65 * Math.cos(z * 0.48 - x * 0.17) +
+                    2.0 * Math.exp(-((x - 4) ** 2 + (z + 1) ** 2) / 55);
+                  vertices.push(x, y, z);
+                }
+                let geo = new T.BufferGeometry();
+                geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+                let l = new T.Line(geo, mat());
+                group.add(l);
+                lines.push(l);
+              }
+              group.position.set(mobile ? 2 : 3, -2, -2);
+              let g = new T.BufferGeometry();
+              g.setAttribute('position', new T.Float32BufferAttribute([-4, 2, 0, 1, 2.5, -2, 6, 2, -3], 3));
+              markers = new T.Points(
+                g,
+                new T.PointsMaterial({ color: 0xcaffcf, size: 0.4, transparent: true, opacity: 0 }),
+              );
+              group.add(markers);
+              let links = new T.BufferGeometry().setFromPoints([
+                new T.Vector3(-4, 2, 0),
+                new T.Vector3(1, 2.5, -2),
+                new T.Vector3(6, 2, -3),
+              ]);
+              markerLinks = new T.Line(
+                links,
+                new T.LineBasicMaterial({ color: 0xcaffcf, transparent: true, opacity: 0 }),
+              );
+              group.add(markerLinks);
+            }
+            if (kind === 'mycelium') {
+              let seed = 74;
+              const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+              };
+              let vertices = [],
+                tips = [];
+              function grow(x, y, z, a, len, depth) {
+                if (!depth) return;
+                let nx = x + Math.cos(a) * len,
+                  ny = y + Math.sin(a) * len,
+                  nz = z + (rand() - 0.5) * 1.2;
+                vertices.push(x, y, z, nx, ny, nz);
+                tips.push(nx, ny, nz);
+                grow(nx, ny, nz, a + (rand() - 0.3) * 0.8, len * 0.79, depth - 1);
+                if (depth > 2) grow(nx, ny, nz, a - (rand() + 0.15) * 0.85, len * 0.71, depth - 1);
+              }
+              for (let i = 0; i < (mobile ? 7 : 12); i++) grow(0, -3, 0, Math.PI * (0.15 + rand() * 0.7), 4.7, 6);
+              let geo = new T.BufferGeometry();
+              geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+              let l = new T.LineSegments(geo, mat());
+              group.add(l);
+              lines.push(l);
+              let pg = new T.BufferGeometry();
+              pg.setAttribute('position', new T.Float32BufferAttribute(tips, 3));
+              particles = new T.Points(
+                pg,
+                new T.PointsMaterial({ color: palettes.day.point, size: 0.09, transparent: true, opacity: 0.9 }),
+              );
+              group.add(particles);
+              group.position.set(mobile ? 1.3 : 3, -1, 0);
+              segments = vertices;
+              let pulseGeo = new T.BufferGeometry();
+              pulseGeo.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(90), 3));
+              pulse = new T.Points(
+                pulseGeo,
+                new T.PointsMaterial({ color: 0xe5ffb7, size: 0.16, transparent: true, opacity: 0.95 }),
+              );
+              group.add(pulse);
+            }
+            if (kind === 'specimen') {
+              let shape = new T.Shape();
+              shape.moveTo(0, -5);
+              shape.bezierCurveTo(-4, -2, -3, 3, 0, 5);
+              shape.bezierCurveTo(3, 3, 4, -2, 0, -5);
+              let g = new T.ShapeGeometry(shape, 64);
+              let pos = g.attributes.position;
+              for (let i = 0; i < pos.count; i++) {
+                let x = pos.getX(i),
+                  y = pos.getY(i);
+                pos.setZ(i, Math.sin((y + 5) * 0.31) * (0.8 - Math.min(Math.abs(x) * 0.15, 0.6)));
+              }
+              g.computeVertexNormals();
+              object = new T.Mesh(
+                g,
+                new T.MeshStandardMaterial({ color: palettes.day.object, roughness: 0.9, side: T.DoubleSide }),
+              );
+              group.add(object);
+              wire = new T.LineSegments(
+                new T.WireframeGeometry(g),
+                new T.LineBasicMaterial({ color: palettes.day.line, transparent: true, opacity: 0.2 }),
+              );
+              wire.position.z = 0.01;
+              group.add(wire);
+              let stem = new T.BufferGeometry().setFromPoints([new T.Vector3(0, -5, 0.1), new T.Vector3(0, 5, 0.1)]);
+              let l = new T.Line(stem, mat());
+              group.add(l);
+              lines.push(l);
+              group.rotation.z = -0.5;
+              group.position.set(mobile ? 1.3 : 4, 0, 0);
+              scene.add(new T.AmbientLight(0xffffff, 1.6));
+              let light = new T.DirectionalLight(0xffffff, 2.4);
+              light.position.set(-3, 8, 8);
+              scene.add(light);
+            }
+            setTheme = (t) => {
+              let p = palettes[t];
+              lines.forEach((l) => l.material.color.setHex(p.line));
+              if (particles) particles.material.color.setHex(p.point);
+              if (object) object.material.color.setHex(p.object);
+              if (wire) wire.material.color.setHex(p.line);
+              if (markers) markers.material.opacity = t === 'night' ? 1 : 0;
+              if (markerLinks) markerLinks.material.opacity = t === 'night' ? 0.85 : 0;
+            };
+            let mx = 0,
+              my = 0;
+            addEventListener(
+              'pointermove',
+              (e) => {
+                mx = e.clientX / innerWidth - 0.5;
+                my = e.clientY / innerHeight - 0.5;
+              },
+              { passive: true },
+            );
+            let running = true,
+              clock = 0;
+            function draw() {
+              let scroll = Math.min(scrollY / innerHeight, 1);
+              if (!reduced.matches) {
+                clock += 0.012;
+                if (kind === 'terrain') {
+                  group.rotation.y = mx * 0.08;
+                  group.position.z = -2 + scroll * 3;
+                  group.position.y = -2 + scroll * 0.7;
+                } else if (kind === 'mycelium') {
+                  group.rotation.y = mx * 0.25 + Math.sin(clock * 0.5) * 0.06;
+                  group.rotation.z = Math.sin(clock * 0.4) * 0.025;
+                  lines[0].geometry.setDrawRange(
+                    0,
+                    Math.min(lines[0].geometry.attributes.position.count, Math.floor((clock * 450) / 2) * 2),
+                  );
+                  particles.material.opacity = 0.55 + 0.3 * Math.sin(clock);
+                  let a = pulse.geometry.attributes.position;
+                  for (let i = 0; i < a.count; i++) {
+                    let n = ((i * 13) % Math.floor(segments.length / 6)) * 6,
+                      u = (clock * 0.22 + i * 0.07) % 1;
+                    a.setXYZ(
+                      i,
+                      segments[n] * (1 - u) + segments[n + 3] * u,
+                      segments[n + 1] * (1 - u) + segments[n + 4] * u,
+                      segments[n + 2] * (1 - u) + segments[n + 5] * u,
+                    );
+                  }
+                  a.needsUpdate = true;
+                } else {
+                  group.rotation.y = mx * 0.8 + Math.sin(clock * 0.45) * 0.16;
+                  group.rotation.x = my * 0.35;
+                  wire.material.opacity = 0.18 + Math.max(scroll, Math.abs(mx)) * 0.75;
+                }
+              }
+              renderer.render(scene, camera);
+            }
+            renderOnce = draw;
+            function loop() {
+              if (!running) return;
+              draw();
+              if (!reduced.matches) requestAnimationFrame(loop);
+            }
+            loop();
+            reduced.addEventListener('change', () => {
+              if (!reduced.matches) requestAnimationFrame(loop);
+              else {
+                if (kind === 'mycelium') lines[0].geometry.setDrawRange(0, Infinity);
+                draw();
+              }
+            });
+            addEventListener(
+              'scroll',
+              () => {
+                if (reduced.matches) draw();
+              },
+              { passive: true },
+            );
+            addEventListener('resize', () => {
+              camera.aspect = innerWidth / innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(innerWidth, innerHeight);
+              draw();
+            });
+          } catch (e) {
+            host.dataset.fallback = 'true';
+            console.warn('Decorative graphics unavailable; CSS fallback active.');
+          }
+        }),
+      );
+    </script>
+  </body>
+</html>
