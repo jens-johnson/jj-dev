@@ -292,10 +292,45 @@ if (rows) {
 
 const labCanvas = document.querySelector('#lab-network');
 if (labCanvas) {
-  const wrap = labCanvas.parentElement,
-    labCtx = labCanvas.getContext('2d'),
-    items = [...wrap.querySelectorAll('[data-lab-node]')];
+  const wrap = labCanvas.parentElement;
+  const labCtx = labCanvas.getContext('2d');
+  const items = [...wrap.querySelectorAll('[data-lab-node]')];
+  const labTitle = document.querySelector('#lab-node-title');
+  const labCopy = document.querySelector('#lab-node-copy');
+  const labOpen = document.querySelector('#lab-node-open');
   let t = 0;
+  let selected = null;
+  let touch = false;
+  function showLab(link) {
+    selected = link;
+    items.forEach((item) => item.classList.toggle('is-current', item === link));
+    labTitle.textContent = link.textContent;
+    labCopy.textContent = link.dataset.copy;
+    labOpen.href = link.href;
+    labOpen.hidden = false;
+    drawLab();
+  }
+  items.forEach((link) => {
+    link.addEventListener('focus', () => showLab(link));
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') showLab(link);
+    });
+    link.addEventListener('pointerdown', (event) => {
+      touch = event.pointerType === 'touch';
+    });
+    link.addEventListener('click', (event) => {
+      if (touch && event.detail !== 0) {
+        event.preventDefault();
+        showLab(link);
+        if (matchMedia('(max-width: 700px)').matches) {
+          document
+            .querySelector('.lab-preview')
+            .scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+        }
+        touch = false;
+      }
+    });
+  });
   function drawLab() {
     if (!labCtx) return;
     const w = wrap.clientWidth,
@@ -307,32 +342,92 @@ if (labCanvas) {
     }
     labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     labCtx.clearRect(0, 0, w, h);
-    const r = wrap.getBoundingClientRect(),
-      p = items.map((el) => {
-        const q = el.getBoundingClientRect();
-        return { x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top };
-      });
-    labCtx.strokeStyle = getComputedStyle(root).getPropertyValue('--light');
-    labCtx.globalAlpha = 0.65;
-    for (const [a, b] of [
+    const bounds = wrap.getBoundingClientRect();
+    const p = items.map((el) => {
+      const q = el.getBoundingClientRect();
+      return { x: q.left + q.width / 2 - bounds.left, y: q.top + q.height / 2 - bounds.top };
+    });
+    const style = getComputedStyle(root),
+      line = style.getPropertyValue('--light').trim(),
+      glow = style.getPropertyValue('--glow').trim();
+    const players = Number(document.querySelector('#sample-players').dataset.players) || 0;
+    const speed = 0.00018 + Math.min(players, 20) * 0.00007;
+    labCtx.strokeStyle = line;
+    labCtx.fillStyle = glow;
+    // Thick uplink enters from the edge. The firewall branch is intentionally dormant.
+    const edges = [
       [0, 1],
       [1, 2],
       [1, 3],
       [2, 4],
       [2, 5],
       [2, 6],
-    ]) {
-      if (!p[a] || !p[b]) continue;
+    ];
+    labCtx.globalAlpha = 0.6;
+    labCtx.lineWidth = 3;
+    labCtx.beginPath();
+    labCtx.moveTo(0, p[0].y);
+    labCtx.quadraticCurveTo(p[0].x * 0.5, p[0].y - 20, p[0].x, p[0].y);
+    labCtx.stroke();
+    edges.forEach(([a, b], i) => {
+      const hot = selected === items[b] || selected === items[a];
+      labCtx.globalAlpha = hot ? 0.95 : 0.6;
+      labCtx.lineWidth = i < 2 ? 3 : hot ? 2.4 : 1.4;
+      labCtx.setLineDash(i === 2 ? [7, 7] : []);
       labCtx.beginPath();
       labCtx.moveTo(p[a].x, p[a].y);
-      labCtx.lineTo(p[b].x, p[b].y);
+      labCtx.quadraticCurveTo(p[a].x + (p[b].x - p[a].x) * 0.36, p[a].y + (p[b].y - p[a].y) * 0.13, p[b].x, p[b].y);
       labCtx.stroke();
-      let u = reduced.matches ? 0.65 : (t * 0.0004 + a * 0.18) % 1;
+      labCtx.setLineDash([]);
+      if (i !== 2) {
+        const u = reduced.matches ? 0.64 : (t * speed + i * 0.19) % 1;
+        const spot = pathAt(p[a], p[b], u);
+        labCtx.globalAlpha = 1;
+        labCtx.shadowColor = glow;
+        labCtx.shadowBlur = root.dataset.theme === 'night' ? 22 : 9;
+        labCtx.beginPath();
+        labCtx.arc(spot.x, spot.y, hot ? 5 : 3.5, 0, Math.PI * 2);
+        labCtx.fill();
+        labCtx.shadowBlur = 0;
+      }
+    });
+    // A deterministic fruiting body and fine radial hyphae grow around the compute host.
+    const center = p[2],
+      branches = w < 700 ? 38 : 72;
+    labCtx.globalAlpha = root.dataset.theme === 'night' ? 0.8 : 0.4;
+    labCtx.lineWidth = 0.8;
+    for (let i = 0; i < branches; i++) {
+      const angle = i * 2.39996,
+        length = 35 + Math.sqrt(i / branches) * Math.min(w, h) * 0.29;
+      const x = center.x + Math.cos(angle) * length,
+        y = center.y + Math.sin(angle) * length;
       labCtx.beginPath();
-      labCtx.arc(p[a].x + (p[b].x - p[a].x) * u, p[a].y + (p[b].y - p[a].y) * u, 3, 0, Math.PI * 2);
-      labCtx.fillStyle = getComputedStyle(root).getPropertyValue('--glow');
+      labCtx.moveTo(center.x, center.y);
+      labCtx.quadraticCurveTo(
+        center.x + Math.cos(angle + 0.2) * length * 0.55,
+        center.y + Math.sin(angle + 0.2) * length * 0.55,
+        x,
+        y,
+      );
+      labCtx.stroke();
+      if (i % 3 === 0) {
+        labCtx.beginPath();
+        labCtx.moveTo(x, y);
+        labCtx.lineTo(x + Math.cos(angle + 0.7) * 20, y + Math.sin(angle + 0.7) * 20);
+        labCtx.stroke();
+      }
+    }
+    labCtx.globalAlpha = root.dataset.theme === 'night' ? 0.8 : 0.42;
+    labCtx.shadowColor = glow;
+    labCtx.shadowBlur = root.dataset.theme === 'night' ? 30 : 10;
+    for (let i = 0; i < 25; i++) {
+      const a = i * 2.39996,
+        r = Math.sqrt(i / 25) * 35;
+      labCtx.beginPath();
+      labCtx.arc(center.x + Math.cos(a) * r, center.y + Math.sin(a) * r, 2.5 + (i % 3), 0, Math.PI * 2);
       labCtx.fill();
     }
+    labCtx.shadowBlur = 0;
     labCtx.globalAlpha = 1;
   }
   function tickLab(now) {
@@ -345,7 +440,7 @@ if (labCanvas) {
     if (!reduced.matches) requestAnimationFrame(tickLab);
   });
   addEventListener('resize', drawLab);
-  themes.forEach((b) => b.addEventListener('click', drawLab));
+  themes.forEach((button) => button.addEventListener('click', drawLab));
   reduced.addEventListener('change', () => {
     drawLab();
     if (!reduced.matches) requestAnimationFrame(tickLab);
