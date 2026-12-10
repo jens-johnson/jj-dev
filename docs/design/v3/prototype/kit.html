@@ -1,0 +1,121 @@
+<!doctype html>
+<html
+  lang="en"
+  data-theme="day"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <link
+      rel="stylesheet"
+      href="assets/site.css"
+    />
+    <title>Mycelium / design kit</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('jj-v3-theme') || 'day';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a
+      class="skip"
+      href="#main"
+      >Skip to content</a
+    >
+    <header class="shell">
+      <a
+        class="brand"
+        href="index.html"
+        >jens<span>.</span>johnson</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="lab.html">Lab</a><a href="writing.html">Writing</a>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Color theme"
+        >
+          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
+          ><button data-theme-choice="night">Night</button>
+        </div>
+      </nav>
+    </header>
+    <main
+      id="main"
+      class="page"
+    >
+      <p class="eyebrow">Mycelium / prototype kit</p>
+      <h1 class="page-title">A living<br /><em>interface.</em></h1>
+      <p class="page-intro">Content is the navigation; the network is an additional visual way to explore it.</p>
+      <section class="kit-section">
+        <h2>Light and type</h2>
+        <p>
+          Day is sunlit forest floor; sunset is warm dusk; night is bioluminescent green. Semantic roles are background,
+          ink, muted, light, surface, focus and hairline. The table below lists exact values for the text and focus
+          pairs.
+        </p>
+        <p>
+          Fraunces variable for display and reading, IBM Plex Mono for navigation and metadata. Both are self-hosted
+          under the SIL Open Font License 1.1; see <a href="assets/FRAUNCES_OFL.txt">Fraunces</a> and
+          <a href="assets/IBM_PLEX_MONO_OFL.txt">IBM Plex Mono</a>.
+        </p>
+        <p>
+          Type 12 / 18 / 26 / 48–160 px; space 4 / 8 / 16 / 24 / 40 / 80 / 120 px. Node radius is full; section surfaces
+          use no repeated card grid. Elevation is a soft glow on active nodes. Motion: 200ms focus, 240ms page fade;
+          ambient pulses stop under reduced motion.
+        </p>
+      </section>
+      <section class="kit-section">
+        <h2>Node states</h2>
+        <div class="demo">
+          <span>Idle · Projects</span><span class="focus">Focus · Writing</span><span>Hover · Lab</span
+          ><span>Active · About</span><span>Visited · jj-dev</span><span>Loading · Opening…</span
+          ><span>Error · Could not open</span>
+        </div>
+        <p>
+          Hover or keyboard focus reveals the real excerpt and lights its path. On touch, tap a node once to preview,
+          then use Open. Keyboard activation follows the link directly. Nodes are ordinary links and remain usable with
+          no canvas. Loading and error are intended states; this static prototype does not simulate failed network
+          requests.
+        </p>
+      </section>
+      <section class="kit-section">
+        <h2>Contrast table</h2>
+        <p>
+          WCAG relative luminance for named solid pairs; normal text ≥4.5:1, focus ≥3:1. This does not certify content
+          over the animated artwork or full WCAG conformance.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Theme</th>
+                <th>Pair</th>
+                <th>Ratio</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="contrast-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer>Interactive prototype · <a href="index.html">Return to the network</a></footer>
+    <div
+      class="transition"
+      aria-hidden="true"
+    ></div>
+    <script
+      type="module"
+      src="assets/site.js"
+    ></script>
+  </body>
+</html>

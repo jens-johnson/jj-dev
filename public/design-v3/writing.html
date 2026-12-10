@@ -1,0 +1,85 @@
+<!doctype html>
+<html
+  lang="en"
+  data-theme="day"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <link
+      rel="stylesheet"
+      href="assets/site.css"
+    />
+    <title>A Habit of Nothing — Mycelium prototype</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('jj-v3-theme') || 'day';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a
+      class="skip"
+      href="#main"
+      >Skip to content</a
+    >
+    <header class="shell">
+      <a
+        class="brand"
+        href="index.html"
+        >jens<span>.</span>johnson</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="index.html#projects">Projects</a><a href="index.html#writing">Writing</a><a href="lab.html">Lab</a
+        ><a href="index.html#about">About</a>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Color theme"
+        >
+          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
+          ><button data-theme-choice="night">Night</button>
+        </div>
+      </nav>
+    </header>
+    <main
+      id="main"
+      class="page"
+    >
+      <p class="eyebrow">Writing / 07 August 2026</p>
+      <h1 class="page-title">A Habit<br /><em>of Nothing.</em></h1>
+      <p class="page-intro">On stillness, boredom, and the quiet gift of doing nothing.</p>
+      <p class="note">An excerpt from Jens’s published post.</p>
+      <article class="prose">
+        <p>
+          I’ve been practicing a new hobby lately. It’s not a creative craft, nor is it a newfound sport or athletic
+          endeavor. It’s not a niche interest in arthouse cinema, or a novel interest in woodworking. It has no
+          guidelines or necessary equipment or associated interest groups. In fact, it’s nothing at all. Yep, I’ve been
+          making a habit of doing nothing.
+        </p>
+        <p>
+          Nothingness, stillness, and the seemingly disconcerting boredom that often accompanies them, I’ve realized,
+          are elements of life oftentimes only experienced intermittently and transiently.
+        </p>
+        <a href="https://jens-johnson.com/blog/2026-a-habit-of-nothing">Read the full post ↗</a>
+      </article>
+      <p><a href="index.html#writing">← Back to writing</a></p>
+    </main>
+    <footer>Interactive prototype · Excerpt from the existing site · <a href="kit.html">Design kit</a></footer>
+    <div
+      class="transition"
+      aria-hidden="true"
+    ></div>
+    <script
+      type="module"
+      src="assets/site.js"
+    ></script>
+  </body>
+</html>

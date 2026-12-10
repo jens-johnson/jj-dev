@@ -1,0 +1,215 @@
+<!doctype html>
+<html
+  lang="en"
+  data-theme="day"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <link
+      rel="stylesheet"
+      href="assets/site.css"
+    />
+    <title>Mycelium — Jens Johnson</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('jj-v3-theme') || 'day';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a
+      class="skip"
+      href="#main"
+      >Skip to content</a
+    >
+    <header class="shell">
+      <a
+        class="brand"
+        href="index.html"
+        >jens<span>.</span>johnson</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="#projects">Projects</a><a href="#writing">Writing</a><a href="lab.html">Lab</a
+        ><a href="#about">About</a>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Color theme"
+        >
+          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
+          ><button data-theme-choice="night">Night</button>
+        </div>
+      </nav>
+    </header>
+    <main id="main">
+      <section
+        class="hero"
+        aria-labelledby="hero-title"
+      >
+        <canvas
+          id="network"
+          aria-hidden="true"
+        ></canvas>
+        <div class="hero-copy">
+          <p class="eyebrow">Jens Johnson / San Diego, CA</p>
+          <h1 id="hero-title">Things<br /><em>connect.</em></h1>
+          <p class="lede">A personal website, a place to build, and a little room to experiment.</p>
+          <a href="#projects">Explore the work ↓</a>
+        </div>
+        <ul
+          class="nodes"
+          aria-label="Explore the network"
+        >
+          <li style="--x: 54%; --y: 25%; --mx: 24%; --my: 12%">
+            <a
+              href="#projects"
+              data-node="projects"
+              data-copy="Projects, experiments and things built to learn."
+              >Projects</a
+            >
+          </li>
+          <li style="--x: 79%; --y: 18%; --mx: 75%; --my: 16%">
+            <a
+              href="#writing"
+              data-node="writing"
+              data-copy="Essays, process notes and a recurring collection of picks."
+              >Writing</a
+            >
+          </li>
+          <li style="--x: 69%; --y: 48%; --mx: 52%; --my: 43%">
+            <a
+              href="lab.html"
+              data-node="lab"
+              data-copy="Substrate, Jenscraft, and the digital workshop."
+              >Lab</a
+            >
+          </li>
+          <li style="--x: 88%; --y: 63%; --mx: 76%; --my: 70%">
+            <a
+              href="#about"
+              data-node="about"
+              data-copy="Software engineer and creator based in San Diego."
+              >About</a
+            >
+          </li>
+          <li
+            class="child"
+            style="--x: 46%; --y: 56%; --mx: 19%; --my: 67%"
+          >
+            <a
+              href="#jj-dev"
+              data-node="jjdev"
+              data-copy="A personal portfolio and writing space built with Nuxt 4."
+              >jj-dev</a
+            >
+          </li>
+          <li
+            class="child"
+            style="--x: 91%; --y: 35%; --mx: 68%; --my: 93%"
+          >
+            <a
+              href="writing.html"
+              data-node="habit"
+              data-copy="On stillness, boredom, and the quiet gift of doing nothing."
+              >A Habit of Nothing</a
+            >
+          </li>
+        </ul>
+        <aside
+          class="node-detail"
+          aria-live="polite"
+          hidden
+        >
+          <strong id="node-title"></strong>
+          <p id="node-copy"></p>
+          <a
+            id="node-open"
+            href="#"
+            >Open →</a
+          >
+        </aside>
+        <p class="hint note">Hover or focus a node to follow its thread · On touch, tap a node to preview</p>
+      </section>
+      <section
+        class="section"
+        id="projects"
+      >
+        <p class="eyebrow">01 / Projects</p>
+        <h2>Things made<br /><em>to be used.</em></h2>
+        <p class="section-intro">
+          A personal portfolio that doesn’t feel like a portfolio; more like a place I’d actually want to spend time.
+        </p>
+        <ul class="entries">
+          <li id="jj-dev">
+            <span class="entry-meta">2025— / ACTIVE</span><a href="https://github.com/jens-johnson/jj-dev">jj-dev ↗</a
+            ><span class="entry-meta">NUXT 4 · VUE 3</span>
+          </li>
+        </ul>
+      </section>
+      <section
+        class="section"
+        id="writing"
+      >
+        <p class="eyebrow">02 / Writing</p>
+        <h2>Notes from<br /><em>the process.</em></h2>
+        <p class="section-intro">Writing about making things, taking a breath, and whatever else finds its way here.</p>
+        <ul class="entries">
+          <li>
+            <span class="entry-meta">07 AUG 2026</span><a href="writing.html">A Habit of Nothing →</a
+            ><span class="entry-meta">ESSAY</span>
+          </li>
+          <li>
+            <span class="entry-meta">25 MAY 2026</span
+            ><a href="https://jens-johnson.com/blog/2026-building-jj-dev">Building jj-dev ↗</a
+            ><span class="entry-meta">PROCESS</span>
+          </li>
+          <li>
+            <span class="entry-meta">AUG 2026</span
+            ><a href="https://jens-johnson.com/picks/2026-08-hyperfixations">This Month’s Hyperfixations ↗</a
+            ><span class="entry-meta">PICKS</span>
+          </li>
+        </ul>
+      </section>
+      <section
+        class="section lab-wash"
+        id="lab"
+      >
+        <p class="eyebrow">03 / Lab</p>
+        <h2>A digital<br /><em>workshop.</em></h2>
+        <p class="section-intro">
+          Experiments, demos, tinkerings, and everything in between. Meet Substrate, the homelab behind Jenscraft.
+        </p>
+        <a href="lab.html">Explore the lab →</a>
+      </section>
+      <section
+        class="section"
+        id="about"
+      >
+        <p class="eyebrow">04 / About</p>
+        <h2>Technology<br /><em>with a human touch.</em></h2>
+        <p class="section-intro">
+          Jens is a full-stack software engineer based in San Diego, California, with a passion for the intersection of
+          technology and human-driven design.
+        </p>
+        <a href="https://jens-johnson.com/about">More about Jens ↗</a>
+      </section>
+    </main>
+    <footer>Jens Johnson · Interactive prototype · No live data <a href="kit.html">View the design kit →</a></footer>
+    <div
+      class="transition"
+      aria-hidden="true"
+    ></div>
+    <script
+      type="module"
+      src="assets/site.js"
+    ></script>
+  </body>
+</html>

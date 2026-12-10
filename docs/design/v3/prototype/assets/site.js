@@ -1,0 +1,353 @@
+/**
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ *
+ *                                 ██        ██                     ▄▄
+ *                                 ▀▀        ▀▀                     ██
+ *                               ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
+ *                                 ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
+ *                                 ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
+ *                                 ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
+ *                                 ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
+ *                              ████▀     ████▀
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ * ██████████████████████████████████████████ public/design-v3/assets/site.js ██████████████████████████████████████████
+ *
+ * Interactive navigation for the mycelium design prototype.
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ */
+
+/* eslint-disable -- Standalone design prototype mirrored from public/design-v3. */
+
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const themes = document.querySelectorAll('[data-theme-choice]');
+function syncTheme() {
+  themes.forEach((button) =>
+    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === root.dataset.theme)),
+  );
+}
+themes.forEach((button) =>
+  button.addEventListener('click', () => {
+    root.dataset.theme = button.dataset.themeChoice;
+    try {
+      localStorage.setItem('jj-v3-theme', root.dataset.theme);
+    } catch {}
+    syncTheme();
+    render();
+  }),
+);
+syncTheme();
+const hero = document.querySelector('.hero'),
+  canvas = document.querySelector('#network'),
+  nodes = [...document.querySelectorAll('[data-node]')],
+  detail = document.querySelector('.node-detail');
+let ctx = null,
+  active = null,
+  points = [],
+  spores = [],
+  pointer = null,
+  clock = 0,
+  lastTouch = false;
+function show(node) {
+  if (!detail || !node) return;
+  active = node;
+  nodes.forEach((link) => link.classList.toggle('is-current', link === node));
+  document.querySelector('#node-title').textContent = node.textContent;
+  document.querySelector('#node-copy').textContent = node.dataset.copy;
+  document.querySelector('#node-open').href = node.getAttribute('href');
+  detail.hidden = false;
+  render();
+}
+nodes.forEach((link) => {
+  link.addEventListener('focus', () => show(link));
+  link.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') show(link);
+  });
+  link.addEventListener('pointerdown', (event) => {
+    lastTouch = event.pointerType === 'touch';
+  });
+  link.addEventListener('click', (event) => {
+    if (lastTouch && event.detail !== 0) {
+      event.preventDefault();
+      show(link);
+      lastTouch = false;
+    }
+  });
+});
+function positions() {
+  if (!hero) return;
+  const rect = hero.getBoundingClientRect();
+  points = nodes.map((link) => {
+    let r = link.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - rect.left, y: r.top + r.height / 2 - rect.top, link };
+  });
+}
+function pathAt(a, b, t) {
+  const cx = a.x + (b.x - a.x) * 0.36,
+    cy = a.y + (b.y - a.y) * 0.13;
+  return {
+    x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x,
+    y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y,
+  };
+}
+function render() {
+  if (!ctx || !hero) return;
+  const w = hero.clientWidth,
+    h = hero.clientHeight,
+    dpr = Math.min(devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  positions();
+  const style = getComputedStyle(root),
+    line = style.getPropertyValue('--light').trim(),
+    glow = style.getPropertyValue('--glow').trim(),
+    mobile = w < 700,
+    origin = { x: w * (mobile ? 0.48 : 0.54), y: h * (mobile ? 0.88 : 0.9) };
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.38;
+  let seed = 9821;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  function grow(x, y, angle, len, depth) {
+    if (!depth) return;
+    const bend = (rand() - 0.5) * 0.32,
+      nx = x + Math.cos(angle) * len,
+      ny = y + Math.sin(angle) * len;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(angle + bend) * len * 0.45, y + Math.sin(angle + bend) * len * 0.45, nx, ny);
+    ctx.stroke();
+    grow(nx, ny, angle - (0.18 + rand() * 0.48), len * 0.74, depth - 1);
+    if (depth > 2) grow(nx, ny, angle + (0.18 + rand() * 0.55), len * 0.7, depth - 1);
+  }
+  for (let i = 0; i < (mobile ? 6 : 10); i++)
+    grow(
+      origin.x,
+      origin.y,
+      -Math.PI * (0.16 + rand() * 0.68),
+      Math.min(w, h) * (0.12 + rand() * 0.08),
+      mobile ? 5 : 6,
+    );
+  points.forEach((p) => {
+    const selected = p.link === active;
+    ctx.globalAlpha = selected ? 0.95 : 0.45;
+    ctx.lineWidth = selected ? 2.2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.quadraticCurveTo(origin.x + (p.x - origin.x) * 0.36, origin.y + (p.y - origin.y) * 0.13, p.x, p.y);
+    ctx.stroke();
+    if (selected) {
+      let t = reduced.matches ? 0.75 : (clock * 0.00035) % 1,
+        pos = pathAt(origin, p, t);
+      ctx.fillStyle = glow;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  });
+  if (pointer && !reduced.matches) {
+    ctx.globalAlpha = 0.28;
+    points.slice(0, 4).forEach((p) => {
+      let dx = p.x - pointer.x,
+        dy = p.y - pointer.y;
+      if (Math.hypot(dx, dy) < 240) {
+        ctx.beginPath();
+        ctx.moveTo(pointer.x, pointer.y);
+        ctx.quadraticCurveTo(pointer.x + dx * 0.6, pointer.y - 25, p.x, p.y);
+        ctx.stroke();
+      }
+    });
+  }
+  spores.forEach((s) => {
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.quadraticCurveTo(s.x + 12, s.y - 20, s.x + 24, s.y - 38);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(s.x + 12, s.y - 20);
+    ctx.lineTo(s.x - 4, s.y - 34);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+}
+if (hero && canvas) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      ctx = canvas.getContext('2d');
+      if (!ctx) {
+        canvas.hidden = true;
+        return;
+      }
+      positions();
+      render();
+      if (!reduced.matches) requestAnimationFrame(tick);
+    }),
+  );
+  function tick(t) {
+    clock = t;
+    render();
+    if (!reduced.matches) requestAnimationFrame(tick);
+  }
+  reduced.addEventListener('change', () => {
+    render();
+    if (!reduced.matches) requestAnimationFrame(tick);
+  });
+  addEventListener('resize', render);
+  hero.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    let r = hero.getBoundingClientRect();
+    pointer = { x: event.clientX - r.left, y: event.clientY - r.top };
+  });
+  hero.addEventListener('pointerleave', () => {
+    pointer = null;
+    if (reduced.matches) render();
+  });
+  hero.addEventListener('pointerdown', (event) => {
+    if (event.target !== hero && event.target !== canvas) return;
+    let r = hero.getBoundingClientRect();
+    spores.push({ x: event.clientX - r.left, y: event.clientY - r.top });
+    if (spores.length > 8) spores.shift();
+    render();
+  });
+}
+// Small transition between prototype pages; native anchors and modified clicks retain normal browser behavior.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    link.origin !== location.origin ||
+    link.pathname === location.pathname ||
+    reduced.matches
+  )
+    return;
+  const veil = document.querySelector('.transition');
+  if (!veil) return;
+  event.preventDefault();
+  const rect = link.getBoundingClientRect();
+  veil.style.setProperty('--origin-x', `${rect.left + rect.width / 2}px`);
+  veil.style.setProperty('--origin-y', `${rect.top + rect.height / 2}px`);
+  veil.classList.add('show');
+  setTimeout(() => {
+    location.href = link.href;
+  }, 240);
+});
+const rows = document.querySelector('#contrast-rows');
+if (rows) {
+  const palettes = {
+    day: { bg: '#e5edcf', ink: '#172a20', muted: '#284837', light: '#33633e', surface: '#f5f8e9', focus: '#114d9a' },
+    sunset: { bg: '#57362d', ink: '#fff3dc', muted: '#ffe2c2', light: '#ffca92', surface: '#70483a', focus: '#d6e8ff' },
+    night: { bg: '#092720', ink: '#edffe3', muted: '#cef0d6', light: '#a7efb9', surface: '#143a2c', focus: '#d2e6ff' },
+  };
+  const lum = (hex) => {
+    const c = hex
+      .match(/[\da-f]{2}/gi)
+      .map((v) => parseInt(v, 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  for (const [name, p] of Object.entries(palettes))
+    for (const [a, b, label, limit] of [
+      ['ink', 'bg', 'Text / background', 4.5],
+      ['ink', 'surface', 'Text / surface', 4.5],
+      ['muted', 'bg', 'Muted / background', 4.5],
+      ['muted', 'surface', 'Muted / surface', 4.5],
+      ['light', 'bg', 'Accent / background', 4.5],
+      ['light', 'surface', 'Accent / surface', 4.5],
+      ['focus', 'bg', 'Focus / background', 3],
+      ['focus', 'surface', 'Focus / surface', 3],
+    ]) {
+      let x = lum(p[a]),
+        y = lum(p[b]),
+        ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      let tr = document.createElement('tr');
+      [name, `${label} (${p[a]} / ${p[b]})`, ratio.toFixed(2) + ':1', ratio >= limit ? 'Pass' : 'FAIL'].forEach(
+        (text) => {
+          let td = document.createElement('td');
+          td.textContent = text;
+          tr.append(td);
+        },
+      );
+      rows.append(tr);
+    }
+}
+
+const labCanvas = document.querySelector('#lab-network');
+if (labCanvas) {
+  const wrap = labCanvas.parentElement,
+    labCtx = labCanvas.getContext('2d'),
+    items = [...wrap.querySelectorAll('[data-lab-node]')];
+  let t = 0;
+  function drawLab() {
+    if (!labCtx) return;
+    const w = wrap.clientWidth,
+      h = wrap.clientHeight,
+      dpr = Math.min(devicePixelRatio || 1, 2);
+    if (labCanvas.width !== Math.round(w * dpr) || labCanvas.height !== Math.round(h * dpr)) {
+      labCanvas.width = Math.round(w * dpr);
+      labCanvas.height = Math.round(h * dpr);
+    }
+    labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    labCtx.clearRect(0, 0, w, h);
+    const r = wrap.getBoundingClientRect(),
+      p = items.map((el) => {
+        const q = el.getBoundingClientRect();
+        return { x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top };
+      });
+    labCtx.strokeStyle = getComputedStyle(root).getPropertyValue('--light');
+    labCtx.globalAlpha = 0.65;
+    for (const [a, b] of [
+      [0, 1],
+      [1, 2],
+      [1, 3],
+      [2, 4],
+      [2, 5],
+      [2, 6],
+    ]) {
+      if (!p[a] || !p[b]) continue;
+      labCtx.beginPath();
+      labCtx.moveTo(p[a].x, p[a].y);
+      labCtx.lineTo(p[b].x, p[b].y);
+      labCtx.stroke();
+      let u = reduced.matches ? 0.65 : (t * 0.0004 + a * 0.18) % 1;
+      labCtx.beginPath();
+      labCtx.arc(p[a].x + (p[b].x - p[a].x) * u, p[a].y + (p[b].y - p[a].y) * u, 3, 0, Math.PI * 2);
+      labCtx.fillStyle = getComputedStyle(root).getPropertyValue('--glow');
+      labCtx.fill();
+    }
+    labCtx.globalAlpha = 1;
+  }
+  function tickLab(now) {
+    t = now;
+    drawLab();
+    if (!reduced.matches) requestAnimationFrame(tickLab);
+  }
+  requestAnimationFrame(() => {
+    drawLab();
+    if (!reduced.matches) requestAnimationFrame(tickLab);
+  });
+  addEventListener('resize', drawLab);
+  themes.forEach((b) => b.addEventListener('click', drawLab));
+  reduced.addEventListener('change', () => {
+    drawLab();
+    if (!reduced.matches) requestAnimationFrame(tickLab);
+  });
+}

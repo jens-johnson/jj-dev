@@ -1,0 +1,9 @@
+# Mycelium / phase 2 prototype
+
+This is a design prototype, not production application code. Run `python3 -m http.server 8766 --directory public/design-v3` and open `http://localhost:8766/`. The runnable source is mirrored in `prototype/`; `public/design-v3/` serves the protected preview. Files in `previews/` include six-frame strips at 1440 and 390, plus Lab, Writing and kit screenshots. The strips are still frames of theme and focus states, not recordings of continuous motion.
+
+Home uses ordinary links for all network nodes. Hover or keyboard focus shows an excerpt and illuminates the corresponding path. Touch previews first, then Open activates the link; keyboard Enter follows it directly. Empty ground can plant a small decorative branch. Projects, Writing, Lab and About have standard navigation and sections. The Lab and Writing pages are design studies; the Lab metrics are labeled sample values, not live readings. The seven Lab nodes and connections are a simplified illustration of the public site, not a live topology. Writing uses an excerpt from `content/blog/2026-a-habit-of-nothing.md`.
+
+The network uses Canvas 2D and initializes after the DOM paints; WebGL is not needed. If Canvas 2D is unavailable, the DOM links and content remain usable. Reduced motion removes ambient animation and page transitions. Mobile uses fewer branches. The kit calculates contrast for named solid color pairs; text over moving visual content, full WCAG conformance and real-device performance need further testing.
+
+The growing page transition is a radial mask, not a simulated mycelium mesh. Decorative growth and pulses are illustrative rather than live data; the Lab pulse does not respond to the sample player count. Node loading, visited and error presentations in the kit are design guidance, not simulated network states. Theme changes crossfade the background, but do not physically simulate lighting. The prototype includes no actual backend or data updates.

@@ -1,0 +1,105 @@
+<!doctype html>
+<html
+  lang="en"
+  data-theme="day"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <link
+      rel="stylesheet"
+      href="assets/site.css"
+    />
+    <title>Lab — Mycelium prototype</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('jj-v3-theme') || 'day';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a
+      class="skip"
+      href="#main"
+      >Skip to content</a
+    >
+    <header class="shell">
+      <a
+        class="brand"
+        href="index.html"
+        >jens<span>.</span>johnson</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="index.html#projects">Projects</a><a href="index.html#writing">Writing</a
+        ><a
+          href="lab.html"
+          aria-current="page"
+          >Lab</a
+        ><a href="index.html#about">About</a>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Color theme"
+        >
+          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
+          ><button data-theme-choice="night">Night</button>
+        </div>
+      </nav>
+    </header>
+    <main
+      id="main"
+      class="page"
+    >
+      <p class="eyebrow">03 / The digital workshop</p>
+      <h1 class="page-title">A living<br /><em>substrate.</em></h1>
+      <p class="page-intro">
+        Experiments, demos, tinkerings, and everything in between. Substrate is the homelab behind Jenscraft.
+      </p>
+      <p class="note">Illustrative layout and sample values; this prototype is not connected to live metrics.</p>
+      <div
+        class="topology"
+        aria-label="Substrate services"
+      >
+        <canvas
+          id="lab-network"
+          aria-hidden="true"
+        ></canvas
+        ><span data-lab-node>Internet</span><span data-lab-node>AT&amp;T Fiber Gateway</span
+        ><span data-lab-node>Dell OptiPlex Micro Plus 7010</span><span data-lab-node>SonicWall TZ400 · planned</span
+        ><a
+          data-lab-node
+          href="https://jens-johnson.com/lab/substrate/services/jenscraft"
+          >Jenscraft ↗</a
+        ><span data-lab-node>Metrics Publisher</span><span data-lab-node>Agent Workstation</span>
+      </div>
+      <p class="note">
+        Internet connects to the gateway; the compute host and planned firewall connect to the gateway. The listed
+        services run on Substrate. Diagram is conceptual.
+      </p>
+      <h2>Jenscraft</h2>
+      <p>A cross-platform Minecraft server, self-hosted on Substrate.</p>
+      <div class="metrics">
+        <div><span class="eyebrow">Players / sample</span><strong>3</strong></div>
+        <div><span class="eyebrow">TPS / sample</span><strong>20</strong></div>
+        <div><span class="eyebrow">Uptime / sample</span><strong>4d</strong></div>
+      </div>
+      <a href="index.html">← Back to the network</a>
+    </main>
+    <footer>Interactive prototype · Sample values · <a href="kit.html">Design kit</a></footer>
+    <div
+      class="transition"
+      aria-hidden="true"
+    ></div>
+    <script
+      type="module"
+      src="assets/site.js"
+    ></script>
+  </body>
+</html>

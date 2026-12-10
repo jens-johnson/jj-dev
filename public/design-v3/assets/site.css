@@ -1,0 +1,678 @@
+/**
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ *
+ *                                 ██        ██                     ▄▄
+ *                                 ▀▀        ▀▀                     ██
+ *                               ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
+ *                                 ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
+ *                                 ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
+ *                                 ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
+ *                                 ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
+ *                              ████▀     ████▀
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ * █████████████████████████████████████████ public/design-v3/assets/site.css ██████████████████████████████████████████
+ *
+ * Visual system for the mycelium design prototype.
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ */
+
+/* stylelint-disable no-descending-specificity -- Independent prototype components share base selectors. */
+
+@font-face {
+  font-family: Fraunces;
+  src: url('Fraunces-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Plex;
+  src: url('IBMPlexMono-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --bg: #e5edcf;
+  --ink: #172a20;
+  --muted: #284837;
+  --light: #33633e;
+  --surface: #f5f8e9;
+  --focus: #114d9a;
+  --hair: #547860;
+  --glow: #87bd73;
+
+  color-scheme: light;
+}
+
+html[data-theme='sunset'] {
+  --bg: #57362d;
+  --ink: #fff3dc;
+  --muted: #ffe2c2;
+  --light: #ffca92;
+  --surface: #70483a;
+  --focus: #d6e8ff;
+  --hair: #d8a988;
+  --glow: #f0a971;
+
+  color-scheme: dark;
+}
+
+html[data-theme='night'] {
+  --bg: #092720;
+  --ink: #edffe3;
+  --muted: #cef0d6;
+  --light: #a7efb9;
+  --surface: #143a2c;
+  --focus: #d2e6ff;
+  --hair: #99c9a2;
+  --glow: #a6f6a8;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    18px/1.5 Fraunces,
+    Georgia,
+    serif;
+  transition:
+    background-color 0.7s,
+    color 0.7s;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 40;
+  padding: 0.75rem;
+  background: var(--surface);
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+.shell {
+  max-width: 1600px;
+  margin: auto;
+  padding: 24px clamp(22px, 5vw, 80px);
+}
+
+header.shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--light);
+}
+
+nav,
+.mono,
+.eyebrow,
+button,
+.small {
+  font:
+    12px/1.5 Plex,
+    monospace;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+nav a {
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+.themes {
+  display: flex;
+  gap: 2px;
+}
+
+.themes button {
+  border: 0;
+  background: transparent;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+
+.themes button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.hero {
+  position: relative;
+  min-height: 790px;
+  min-height: calc(100svh - 90px);
+  overflow: hidden;
+}
+
+.hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  width: min(44%, 610px);
+  padding: clamp(90px, 12vh, 160px) 0 75px 5vw;
+  pointer-events: none;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 450;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+
+h1 {
+  font-size: clamp(5rem, 9.6vw, 10rem);
+  margin: 0.2em 0;
+}
+
+h1 em,
+h2 em {
+  font-weight: 300;
+}
+
+.lede {
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.36;
+  max-width: 32ch;
+}
+
+.hero-copy a {
+  pointer-events: auto;
+}
+
+.nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.nodes li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.nodes a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  min-height: 44px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hair);
+  font:
+    13px Plex,
+    monospace;
+  white-space: nowrap;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.nodes a::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: 0 0 13px var(--glow);
+}
+
+.nodes a:hover,
+.nodes a.is-current,
+.nodes a:focus-visible {
+  transform: scale(1.07);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 28px var(--glow);
+}
+
+.nodes li.child a {
+  font-size: 11px;
+  min-height: 40px;
+}
+
+.nodes li.child a::before {
+  width: 9px;
+  height: 9px;
+}
+
+.node-detail {
+  position: absolute;
+  z-index: 4;
+  right: 5vw;
+  bottom: 8%;
+  width: min(340px, 30vw);
+  padding: 18px 20px;
+  background: var(--surface);
+  border-left: 2px solid var(--light);
+}
+
+.node-detail[hidden] {
+  display: none;
+}
+
+.node-detail p {
+  margin: 0.25em 0 0.8em;
+}
+
+.node-detail strong {
+  font-size: 23px;
+}
+
+.node-detail a {
+  display: inline-block;
+  font:
+    13px Plex,
+    monospace;
+  padding: 0.5em 0;
+}
+
+.hint {
+  position: absolute;
+  bottom: 4%;
+  left: 5vw;
+  z-index: 2;
+}
+
+.section {
+  position: relative;
+  padding: clamp(75px, 10vw, 150px) clamp(22px, 8vw, 120px);
+  border-top: 1px solid var(--hair);
+}
+
+.section h2,
+.page-title {
+  font-size: clamp(3.8rem, 7.5vw, 8rem);
+  margin: 0.25em 0 0.5em;
+}
+
+.section-intro {
+  max-width: 42ch;
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 70px 0 0;
+  max-width: 1000px;
+}
+
+.entries li {
+  border-top: 1px solid var(--hair);
+  padding: 25px 0;
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  gap: 20px;
+  align-items: baseline;
+}
+
+.entries a {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  text-decoration: none;
+}
+
+.entries a:hover {
+  text-decoration: underline;
+}
+
+.entry-meta {
+  font:
+    12px Plex,
+    monospace;
+  color: var(--muted);
+}
+
+.lab-wash {
+  background: radial-gradient(ellipse at 80% 10%, var(--glow), transparent 65%), var(--surface);
+}
+
+.lab-wash h2,
+.lab-wash p,
+.lab-wash a,
+.lab-wash .eyebrow {
+  position: relative;
+}
+
+.lab-wash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  opacity: 0.68;
+}
+
+.page {
+  max-width: 1150px;
+  margin: auto;
+  padding: 80px clamp(22px, 5vw, 60px);
+}
+
+.page-intro {
+  max-width: 44ch;
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.topology {
+  position: relative;
+  min-height: 470px;
+  margin: 70px 0;
+  padding: 45px;
+  background: var(--surface);
+  border-radius: 45% 55% / 35% 40% 60% 65%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  align-items: center;
+}
+
+.topology canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.topology a,
+.topology span {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 15px;
+  text-decoration: none;
+  background: var(--bg);
+  font:
+    12px Plex,
+    monospace;
+}
+
+.metrics {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--hair);
+  padding: 28px 0;
+}
+
+.metrics strong {
+  display: block;
+  font-size: 2.5rem;
+}
+
+.prose {
+  max-width: 68ch;
+  font-size: 20px;
+  line-height: 1.75;
+}
+
+.prose h2 {
+  font-size: 2.4rem;
+  margin-top: 2em;
+}
+
+.kit-section {
+  padding: 35px 0;
+  border-top: 1px solid var(--hair);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font:
+    13px/1.5 Plex,
+    monospace;
+}
+
+td,
+th {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--hair);
+}
+
+.table-scroll {
+  overflow: auto;
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.demo span {
+  padding: 10px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 24px;
+  font:
+    12px Plex,
+    monospace;
+}
+
+.demo .focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.transition {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  clip-path: circle(0% at var(--origin-x, 50%) var(--origin-y, 50%));
+  pointer-events: none;
+  transition:
+    opacity 0.24s,
+    clip-path 0.24s;
+}
+
+.transition.show {
+  opacity: 1;
+  clip-path: circle(150% at var(--origin-x, 50%) var(--origin-y, 50%));
+}
+
+footer {
+  border-top: 1px solid var(--hair);
+  padding: 36px 5vw;
+  font:
+    12px Plex,
+    monospace;
+}
+
+.note {
+  font:
+    12px/1.6 Plex,
+    monospace;
+  color: var(--muted);
+}
+
+@media (width <= 700px) {
+  header.shell {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  nav {
+    gap: 12px;
+  }
+
+  .hero {
+    min-height: 1000px;
+  }
+
+  .hero-copy {
+    padding: 55px 6vw 0;
+    width: 100%;
+  }
+
+  .hero h1 {
+    font-size: clamp(4rem, 15vw, 6rem);
+  }
+
+  .hero .lede {
+    font-size: 19px;
+    max-width: 28ch;
+  }
+
+  .nodes {
+    top: 350px;
+    bottom: 145px;
+  }
+
+  .nodes li {
+    left: var(--mx);
+    top: var(--my);
+  }
+
+  .nodes a {
+    font-size: 12px;
+  }
+
+  .nodes li.child a {
+    font-size: 10px;
+  }
+
+  .node-detail {
+    left: 6vw;
+    right: 6vw;
+    bottom: 3%;
+    width: auto;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .entries li {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .topology {
+    padding: 25px;
+    gap: 12px;
+  }
+
+  .topology canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .topology a,
+  .topology span {
+    position: relative;
+    z-index: 1;
+    width: 115px;
+    height: 115px;
+  }
+
+  .page {
+    padding-top: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
