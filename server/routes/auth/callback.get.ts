@@ -13,41 +13,41 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  * ████████████████████████████████████████ #server/routes/auth/callback.get.ts ████████████████████████████████████████
  *
- * Google OIDC login + callback endpoint; redirects to Google, then exchanges the returned code and seals the user
- * session.
+ * Google sign-in and callback route. Binds the authorization response to the initiating browser.
  *
  * ─── USAGE ───────────────────────────────────────────────────────────────────────────────────────────────────────────
  *
  * GET /auth/callback
  *
- * Linked from the nav login button. The route path matches the /auth/callback redirect URIs registered with Google for
- * both prod and staging; the callback origin is resolved from the request's forwarded host so it matches in every
- * environment (see resolveRedirectURL).
+ * The same route starts authorization and handles the callback registered with Google.
+ *
+ * ─── AUTH ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   • Public sign-in entry point. The callback must match the state from the initiating browser.
  *
  * ─── QUERY ───────────────────────────────────────────────────────────────────────────────────────────────────────────
  *
  *   • code
- *     - Description: The authorization code Google returns on a successful grant; consumed by the nuxt-auth-utils
- *         handler
+ *     - Description: Authorization code returned by Google
  *     - Type: string
  *     - Required: false
  *   • error
- *     - Description: The OAuth error code Google returns instead of a code when the grant fails
+ *     - Description: Google OAuth error code returned instead of an authorization code
  *     - Type: string
  *     - Required: false
- *   • error_description
- *     - Description: Google's human-readable detail accompanying an OAuth error
+ *   • state
+ *     - Description: Random value returned with the authorization result
  *     - Type: string
  *     - Required: false
  *
  * ─── RETURNS ─────────────────────────────────────────────────────────────────────────────────────────────────────────
  *
- *   • A redirect: to Google's consent screen on the initial hit, to / after a successful login, or to /?auth=error when
- *     the grant fails
+ *   • Redirects to Google to begin sign-in, to / after sign-in, or to /?auth=error if the callback fails.
  *
  * ─── SIDE EFFECTS ────────────────────────────────────────────────────────────────────────────────────────────────────
  *
- *   • Seals the user session cookie with the trimmed Google profile and the resolved admin flag
+ *   • Sets a short-lived sealed OAuth cookie at sign-in and clears it after a matching callback.
+ *   • Replaces the user session after a valid exchange and retains explicit email verification server-side.
  *
  * ─── SEE ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
  *
@@ -57,9 +57,13 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
-import type { H3Event } from 'h3';
+import { randomBytes } from 'node:crypto';
 
-import type { IGoogleUser } from '#utils/auth';
+import type { H3Event, SessionManager } from 'h3';
+import { defineEventHandler, getQuery, sendRedirect, setResponseHeader } from 'h3';
+
+import type { IGoogleOAuthState, IGoogleUser } from '#utils/auth';
+import { isAdminEmail, resolveRedirectURL, useGoogleOAuthSession } from '#utils/auth';
 
 /**
  * Runs the Google OIDC login + callback flow: redirects to Google, then exchanges the returned code and seals the
@@ -71,23 +75,34 @@ import type { IGoogleUser } from '#utils/auth';
  * @param event - The incoming request event
  * @returns A redirect: to Google's consent screen, to / after a successful login, or to /?auth=error on failure
  */
-export default defineEventHandler((event: H3Event): Promise<void> => {
-  // Google can redirect back here with `?error=…` instead of a `code`; denied consent, an OAuth
-  // app still in "Testing" mode, a blocked grant, etc. nuxt-auth-utils' handler only checks for
-  // `code`, so a no-code callback silently re-enters the flow → an endless consent⇄account-chooser
-  // loop that never returns to the app. Surface the error and stop, rather than restarting.
-  const {
-    error: oauthError,
-    error_description: oauthErrorDescription,
-  }: { error?: unknown; error_description?: unknown } = getQuery(event);
-  if (oauthError) {
-    console.error('[auth] Google returned an error to the callback:', oauthError, oauthErrorDescription ?? '');
-    return sendRedirect(event, `/?auth=error&reason=${encodeURIComponent(String(oauthError))}`);
+export default defineEventHandler(async (event: H3Event): Promise<void> => {
+  setResponseHeader(event, 'Cache-Control', 'no-store');
+  const { code, error, state }: { code?: unknown; error?: unknown; state?: unknown } = getQuery(event);
+  const isCallback: boolean = code !== undefined || error !== undefined || state !== undefined;
+  const oauthSession: SessionManager<IGoogleOAuthState> = await useGoogleOAuthSession(event);
+  let authorizationState: string | undefined;
+  if (isCallback) {
+    // A stale callback must leave the current authorization attempt intact.
+    const expected: string | undefined = oauthSession.data.state;
+    if (typeof state !== 'string' || !expected || state !== expected) {
+      return sendRedirect(event, '/?auth=error');
+    }
+
+    // Consume matching state before any exchange, including callbacks reporting denied consent.
+    await oauthSession.clear();
+    if (typeof code !== 'string' || !code || error) {
+      return sendRedirect(event, '/?auth=error');
+    }
+  } else {
+    // Send our own random state through the provider helper and keep a sealed copy in this browser.
+    authorizationState = randomBytes(32).toString('base64url');
+    await oauthSession.update({ state: authorizationState });
   }
 
-  // Build and immediately invoke the per-request OAuth handler
+  // The installed Google helper accepts authorization parameters but does not send a PKCE verifier at exchange.
   return defineOAuthGoogleEventHandler({
     config: {
+      authorizationParams: authorizationState ? { state: authorizationState } : {},
       // Read the bare Vercel env vars at request time so they resolve at runtime in every
       // environment, rather than being baked into the build via runtimeConfig. Falls through to
       // nuxt-auth-utils' own NUXT_OAUTH_GOOGLE_* resolution if these are unset.
@@ -110,16 +125,16 @@ export default defineEventHandler((event: H3Event): Promise<void> => {
       // Narrow the untyped user payload to the OIDC fields we consume
       const profile: IGoogleUser = oauth.user as IGoogleUser;
 
-      await setUserSession(event, {
+      await replaceUserSession(event, {
         user: {
           email: profile.email,
           name: profile.name,
           picture: profile.picture,
           sub: profile.sub,
         },
-        // Only an allow-listed, Google-verified email earns admin access.
-        isAdmin: profile.email_verified !== false && isAdminEmail(profile.email),
+        isAdmin: profile.email_verified === true && isAdminEmail(profile.email),
         loggedInAt: Date.now(),
+        secure: { googleEmailVerified: profile.email_verified === true },
       });
 
       return sendRedirect(event, '/');
