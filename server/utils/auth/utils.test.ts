@@ -20,15 +20,25 @@
 
 import { getTestFileName } from '@jens-johnson/style-guide/test-utils';
 import type { H3Event } from 'h3';
-import { createApp, defineEventHandler, getQuery, sendRedirect, toWebHandler } from 'h3';
+import { createApp, createError, defineEventHandler, getQuery, sendRedirect, toWebHandler } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { UserSessionRequired } from '#auth-utils';
 import { symbolName } from '#shared/utils/symbol';
 
+import { defineOAuthGoogleEventHandler as installedGoogleHandler } from '../../../node_modules/nuxt-auth-utils/dist/runtime/server/lib/oauth/google.js';
+import {
+  replaceUserSession as installedReplaceUserSession,
+  requireUserSession as installedRequireUserSession,
+} from '../../../node_modules/nuxt-auth-utils/dist/runtime/server/utils/session.js';
 import callback from '../../routes/auth/callback.get';
 import type { IGoogleUser } from './types';
 import { requireAdmin } from './utils';
+
+vi.mock('#imports', () => ({
+  createError,
+  useRuntimeConfig: (): ReturnType<typeof useRuntimeConfig> => useRuntimeConfig(),
+}));
 
 /**
  * The allowed Google account used in the OAuth and route-guard tests
@@ -36,6 +46,13 @@ import { requireAdmin } from './utils';
  * @constant
  */
 const ADMIN_EMAIL: string = 'admin@example.test';
+
+/**
+ * The app's redirect when Google sign-in cannot be completed
+ * @internal
+ * @constant
+ */
+const AUTH_ERROR_URL: string = '/?auth=error';
 
 /**
  * The minimum provider handler contract exercised by the route tests
@@ -93,7 +110,11 @@ function stubGoogle(emailVerified?: boolean): ReturnType<typeof vi.fn> {
 async function startOAuth(): Promise<{ cookie: string; state: string }> {
   const response: Response = await requestOAuth(new Request('https://example.test/auth/callback'));
   const destination: URL = new URL(response.headers.get('location') ?? '');
-  const cookie: string = response.headers.getSetCookie().at(-1)?.split(';')[0] ?? '';
+  const cookie: string =
+    response.headers
+      .getSetCookie()
+      .find((header: string): boolean => header.startsWith('__Host-jj-google-oauth='))
+      ?.split(';')[0] ?? '';
   const state: string = destination.searchParams.get('state') ?? '';
 
   expect(destination.hostname).toBe('accounts.google.com');
@@ -106,16 +127,70 @@ describe(getTestFileName(import.meta.url), (): void => {
   beforeEach((): void => {
     vi.stubGlobal('useRuntimeConfig', () => ({
       adminEmail: ADMIN_EMAIL,
-      session: { password: 'test-only-cookie-password-with-enough-characters' },
+      session: { name: 'test-auth-session', password: 'test-only-cookie-password-with-enough-characters' },
     }));
     vi.stubGlobal('replaceUserSession', vi.fn());
   });
 
   afterEach((): void => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
   describe(symbolName(callback), (): void => {
+    it('completes Google sign-in through the installed helper after rejecting a wrong state', async (): Promise<void> => {
+      vi.stubEnv('NUXT_SESSION_PASSWORD', undefined);
+      vi.stubEnv('GOOGLE_OAUTH_CLIENT_ID', 'test-google-client');
+      vi.stubEnv('GOOGLE_OAUTH_CLIENT_SECRET', 'test-google-secret');
+      vi.stubGlobal('defineOAuthGoogleEventHandler', installedGoogleHandler);
+      vi.stubGlobal('replaceUserSession', installedReplaceUserSession);
+      vi.stubGlobal('requireUserSession', installedRequireUserSession);
+      const googleFetch = vi
+        .fn<typeof $fetch>()
+        .mockResolvedValueOnce({ access_token: 'test-access-token' })
+        .mockResolvedValueOnce({
+          email: ADMIN_EMAIL,
+          email_verified: true,
+          name: 'Test admin',
+          sub: 'test-subject',
+        });
+      vi.stubGlobal('$fetch', googleFetch);
+
+      const { cookie, state } = await startOAuth();
+      const wrongState: Response = await requestOAuth(
+        new Request('https://example.test/auth/callback?code=test-code&state=wrong-state', { headers: { cookie } }),
+      );
+      expect(wrongState.headers.get('location')).toBe(AUTH_ERROR_URL);
+      expect(wrongState.headers.getSetCookie()).toEqual([]);
+      expect(googleFetch).not.toHaveBeenCalled();
+
+      const signedIn: Response = await requestOAuth(
+        new Request(`https://example.test/auth/callback?code=test-code&state=${state}`, { headers: { cookie } }),
+      );
+      expect(signedIn.headers.get('location')).toBe('/');
+      expect(googleFetch).toHaveBeenNthCalledWith(
+        1,
+        'https://oauth2.googleapis.com/token',
+        expect.objectContaining({ method: 'POST', body: expect.stringContaining('code=test-code') }),
+      );
+      expect(googleFetch).toHaveBeenNthCalledWith(2, 'https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: 'Bearer test-access-token' },
+      });
+
+      const sessionCookie: string | undefined = signedIn.headers
+        .getSetCookie()
+        .find((header: string): boolean => /^test-auth-session=[^;]/u.test(header))
+        ?.split(';')[0];
+      expect(sessionCookie).toBeDefined();
+      const requestAdmin: ReturnType<typeof toWebHandler> = toWebHandler(
+        createApp().use(defineEventHandler(requireAdmin)),
+      );
+      const admin: Response = await requestAdmin(
+        new Request('https://example.test/admin', { headers: { cookie: sessionCookie ?? '' } }),
+      );
+      expect(admin.status).toBe(200);
+    });
+
     it('rejects mismatched state without calling Google or clearing the current cookie', async (): Promise<void> => {
       const provider = stubGoogle(true);
       const { cookie, state } = await startOAuth();
@@ -123,7 +198,7 @@ describe(getTestFileName(import.meta.url), (): void => {
         new Request('https://example.test/auth/callback?code=test-code&state=wrong-state', { headers: { cookie } }),
       );
 
-      expect(response.headers.get('location')).toBe('/?auth=error');
+      expect(response.headers.get('location')).toBe(AUTH_ERROR_URL);
       expect(response.headers.getSetCookie()).toEqual([]);
       expect(provider).toHaveBeenCalledTimes(1);
 
@@ -142,7 +217,7 @@ describe(getTestFileName(import.meta.url), (): void => {
         new Request(`https://example.test/auth/callback?code=test-code&state=${state}`),
       );
 
-      expect(response.headers.get('location')).toBe('/?auth=error');
+      expect(response.headers.get('location')).toBe(AUTH_ERROR_URL);
       expect(provider).toHaveBeenCalledTimes(1);
     });
 
