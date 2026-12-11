@@ -41,7 +41,7 @@ export interface IUseThemeReturn {
   /* Rotates to the next theme in order (day, sunset, night, and back to day) */
   readonly cycleTheme: () => void;
 
-  /* Reads the persisted preference from localStorage on client mount, falling back to the default theme */
+  /* Synchronizes the shared state with the theme applied before first paint */
   readonly initTheme: () => void;
 
   /* The ordered theme rotation */
