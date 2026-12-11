@@ -57,10 +57,11 @@
       id="main"
       class="page"
     >
-      <p class="eyebrow">03 / The digital workshop</p>
-      <h1 class="page-title">A living<br /><em>substrate.</em></h1>
+      <p class="eyebrow">Lab</p>
+      <h1 class="page-title">Substrate</h1>
       <p class="page-intro">
-        Experiments, demos, tinkerings, and everything in between. Substrate is the homelab behind Jenscraft.
+        A living, interactive dashboard for my HomeLab project. The networking setup, the nitty-gritty sysadmin work,
+        and everything in between.
       </p>
       <p class="note">Illustrative layout and sample values; this prototype is not connected to live metrics.</p>
       <div class="lab-layout">
@@ -79,7 +80,7 @@
             <li style="--x: 12%; --y: 18%; --mx: 22%; --my: 8%">
               <a
                 data-lab-node
-                data-copy="The public internet uplink."
+                data-copy="AT&amp;T Fiber, the public internet uplink."
                 href="https://jens-johnson.com/lab/substrate/wan"
                 >Internet</a
               >
@@ -87,9 +88,9 @@
             <li style="--x: 30%; --y: 35%; --mx: 69%; --my: 18%">
               <a
                 data-lab-node
-                data-copy="The carrier fiber gateway."
+                data-copy="The carrier fiber gateway: the ONT and router where the house meets the internet."
                 href="https://jens-johnson.com/lab/substrate/gw-01"
-                >Fiber Gateway</a
+                >AT&amp;T Fiber Gateway</a
               >
             </li>
             <li
@@ -98,9 +99,9 @@
             >
               <a
                 data-lab-node
-                data-copy="Dell OptiPlex Micro Plus 7010; the core compute host."
+                data-copy="The core hardware of the project; a secondhand Dell OptiPlex running Proxmox VE."
                 href="https://jens-johnson.com/lab/substrate/srv-01"
-                >Substrate host</a
+                >Dell OptiPlex Micro Plus 7010</a
               >
             </li>
             <li
@@ -109,15 +110,15 @@
             >
               <a
                 data-lab-node
-                data-copy="SonicWall TZ400; planned firewall."
+                data-copy="Next-gen firewall, staged to handle edge security, routing, and VLAN segmentation."
                 href="https://jens-johnson.com/lab/substrate/fw-01"
-                >Firewall · planned</a
+                >SonicWall TZ400</a
               >
             </li>
             <li style="--x: 78%; --y: 22%; --mx: 78%; --my: 61%">
               <a
                 data-lab-node
-                data-copy="A cross-platform Minecraft server, self-hosted on Substrate."
+                data-copy="A cross-platform (Java + Bedrock) Minecraft server, self-hosted on Substrate."
                 href="https://jens-johnson.com/lab/substrate/services/jenscraft"
                 >Jenscraft</a
               >
@@ -125,7 +126,7 @@
             <li style="--x: 84%; --y: 52%; --mx: 26%; --my: 69%">
               <a
                 data-lab-node
-                data-copy="The agent that streams telemetry to the dashboard."
+                data-copy="The metrics agent that streams live telemetry from the Optiplex (srv-01) to this dashboard."
                 href="https://jens-johnson.com/lab/substrate/services/metrics-publisher"
                 >Metrics Publisher</a
               >
@@ -133,7 +134,7 @@
             <li style="--x: 75%; --y: 83%; --mx: 62%; --my: 89%">
               <a
                 data-lab-node
-                data-copy="An isolated, self-hosted environment for coding agents."
+                data-copy="An isolated, self-hosted environment where AI coding agents work on my projects, provisioned on Substrate."
                 href="https://jens-johnson.com/lab/substrate/services/agent-workstation"
                 >Agent Workstation</a
               >

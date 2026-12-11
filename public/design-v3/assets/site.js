@@ -47,7 +47,8 @@ let ctx = null,
   spores = [],
   pointer = null,
   clock = 0,
-  lastTouch = false;
+  lastTouch = false,
+  camera = { x: 0, y: 0 };
 function show(node) {
   if (!detail || !node) return;
   active = node;
@@ -106,54 +107,93 @@ function render() {
     line = style.getPropertyValue('--light').trim(),
     glow = style.getPropertyValue('--glow').trim(),
     mobile = w < 700,
-    origin = { x: w * (mobile ? 0.48 : 0.54), y: h * (mobile ? 0.88 : 0.9) };
+    time = reduced.matches ? 0 : clock * 0.001,
+    targetX = pointer && !reduced.matches ? (pointer.x / w - 0.5) * w * 0.28 : 0,
+    targetY = pointer && !reduced.matches ? (pointer.y / h - 0.5) * h * 0.22 : 0;
+  camera.x += (targetX - camera.x) * 0.035;
+  camera.y += (targetY - camera.y) * 0.035;
+  const center = { x: w * (mobile ? 0.5 : 0.68), y: h * 0.53 };
+  const breathe = 1 + Math.sin(time * 0.48) * 0.065;
+  const anchors = Array.from({ length: mobile ? 7 : 11 }, (_, i) => {
+    const angle = (i * Math.PI * 2) / (mobile ? 7 : 11);
+    const radius = 0.44 + 0.12 * Math.sin(i * 4.7 + time * 0.3);
+    return {
+      x: center.x + Math.cos(angle) * w * radius * breathe - camera.x + Math.sin(time * 0.35 + i) * 14,
+      y: center.y + Math.sin(angle) * h * radius * breathe - camera.y + Math.cos(time * 0.4 + i * 2) * 12,
+    };
+  });
   ctx.strokeStyle = line;
-  ctx.lineWidth = 1;
-  ctx.globalAlpha = 0.38;
-  let seed = 9821;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  function grow(x, y, angle, len, depth) {
-    if (!depth) return;
-    const bend = (rand() - 0.5) * 0.32,
-      nx = x + Math.cos(angle) * len,
-      ny = y + Math.sin(angle) * len;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + Math.cos(angle + bend) * len * 0.45, y + Math.sin(angle + bend) * len * 0.45, nx, ny);
-    ctx.stroke();
-    grow(nx, ny, angle - (0.18 + rand() * 0.48), len * 0.74, depth - 1);
-    if (depth > 2) grow(nx, ny, angle + (0.18 + rand() * 0.55), len * 0.7, depth - 1);
-  }
-  for (let i = 0; i < (mobile ? 6 : 10); i++)
-    grow(
-      origin.x,
-      origin.y,
-      -Math.PI * (0.16 + rand() * 0.68),
-      Math.min(w, h) * (0.12 + rand() * 0.08),
-      mobile ? 5 : 6,
-    );
-  points.forEach((p) => {
-    const selected = p.link === active;
-    ctx.globalAlpha = selected ? 0.95 : 0.45;
-    ctx.lineWidth = selected ? 2.2 : 1;
-    ctx.beginPath();
-    ctx.moveTo(origin.x, origin.y);
-    ctx.quadraticCurveTo(origin.x + (p.x - origin.x) * 0.36, origin.y + (p.y - origin.y) * 0.13, p.x, p.y);
-    ctx.stroke();
-    if (selected) {
-      let t = reduced.matches ? 0.75 : (clock * 0.00035) % 1,
-        pos = pathAt(origin, p, t);
-      ctx.fillStyle = glow;
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = 18;
+  ctx.fillStyle = glow;
+  // A loose mesh, rather than a single trunk, extends beyond the viewport.
+  anchors.forEach((a, i) => {
+    const b = anchors[(i + 3) % anchors.length];
+    for (let j = 0; j < (mobile ? 4 : 7); j++) {
+      const wave = Math.sin(time * (0.4 + j * 0.03) + i * 2 + j) * 15;
+      const bendX = center.x + Math.sin(i * 3 + j) * w * 0.17 - camera.x * 0.7;
+      const bendY = center.y + Math.cos(i * 2 + j) * h * 0.2 - camera.y * 0.7 + wave;
+      ctx.globalAlpha = 0.12 + 0.07 * (1 + Math.sin(time * 0.8 + i + j));
+      ctx.lineWidth = j === 0 ? 1.5 : 0.65;
       ctx.beginPath();
-      ctx.arc(pos.x, pos.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      for (let step = 0; step <= 18; step++) {
+        const u = step / 18;
+        const envelope = Math.sin(Math.PI * u);
+        const ripple = Math.sin(u * 13 + i * 1.7 + j * 2 + time * 0.55) * envelope * (8 + j * 2);
+        const spread = (j - 3) * 10;
+        const x = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * bendX + u * u * b.x + ripple + spread;
+        const y = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * bendY + u * u * b.y + ripple * 0.6 + spread * 0.5;
+        if (!step) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      if (j === 0) {
+        const t = reduced.matches ? 0.5 : (time * 0.045 + i / anchors.length) % 1;
+        const x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * bendX + t * t * b.x;
+        const y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * bendY + t * t * b.y;
+        ctx.globalAlpha = 0.75;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
     }
+    const pulse = 0.08 + 0.06 * (1 + Math.sin(time * 0.7 + i));
+    const halo = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, Math.min(w, h) * 0.17);
+    halo.addColorStop(0, glow);
+    halo.addColorStop(1, 'transparent');
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, Math.min(w, h) * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = glow;
+  });
+  points.forEach((p, i) => {
+    const proximity =
+      pointer && !reduced.matches
+        ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / (mobile ? 150 : 260))
+        : 0;
+    const emphasis = Math.max(proximity, p.link === active ? 1 : 0);
+    p.link.style.setProperty('--emphasis', emphasis.toFixed(3));
+    const a = anchors[i % anchors.length];
+    ctx.globalAlpha = 0.25 + emphasis * 0.65;
+    ctx.lineWidth = 0.9 + emphasis;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo(center.x, center.y, p.x, p.y);
+    ctx.stroke();
+    const t = reduced.matches ? 0.7 : (time * 0.09 + i * 0.17) % 1;
+    const x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * center.x + t * t * p.x;
+    const y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * center.y + t * t * p.y;
+    ctx.fillStyle = glow;
+    ctx.globalAlpha = 0.5 + emphasis * 0.5;
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 12 + emphasis * 12;
+    ctx.beginPath();
+    ctx.arc(x, y, 2 + emphasis * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
   });
   if (pointer && !reduced.matches) {
     ctx.globalAlpha = 0.28;

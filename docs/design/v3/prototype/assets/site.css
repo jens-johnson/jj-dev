@@ -278,11 +278,14 @@ h2 em {
   padding: 4px 10px 4px 4px;
   border-radius: 28px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--hair);
   font:
     13px Plex,
     monospace;
   white-space: nowrap;
+  transform: scale(calc(0.96 + var(--emphasis, 0) * 0.1));
+  box-shadow:
+    0 0 calc(8px + var(--emphasis, 0) * 25px) var(--glow),
+    0 0 0 1px var(--hair);
   transition:
     transform 0.2s,
     box-shadow 0.2s;
