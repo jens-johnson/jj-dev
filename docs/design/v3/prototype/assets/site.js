@@ -22,15 +22,27 @@
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const themes = document.querySelectorAll('[data-theme-choice]');
+const themes = document.querySelectorAll('.theme-cycle');
+const themeOrder = ['day', 'sunset', 'night'];
+const themeIcons = {
+  day: '<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/>',
+  sunset: '<path d="M2 18h20M4 14h2m12 0h2M12 2v3M5 6l2 2m12-2-2 2M7 14a5 5 0 0 1 10 0"/>',
+  night: '<path d="M19 16.5A8 8 0 0 1 8 5a8.5 8.5 0 1 0 11 11.5Z"/>',
+};
 function syncTheme() {
-  themes.forEach((button) =>
-    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === root.dataset.theme)),
-  );
+  const current = themeOrder.includes(root.dataset.theme) ? root.dataset.theme : 'day';
+  root.dataset.theme = current;
+  const next = themeOrder[(themeOrder.indexOf(current) + 1) % themeOrder.length];
+  const title = (value) => value[0].toUpperCase() + value.slice(1);
+  themes.forEach((button) => {
+    button.setAttribute('aria-label', `Theme: ${title(current)}. Switch to ${title(next)}`);
+    button.querySelector('span').innerHTML =
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${themeIcons[current]}</svg>`;
+  });
 }
 themes.forEach((button) =>
   button.addEventListener('click', () => {
-    root.dataset.theme = button.dataset.themeChoice;
+    root.dataset.theme = themeOrder[(themeOrder.indexOf(root.dataset.theme) + 1) % themeOrder.length];
     try {
       localStorage.setItem('jj-v3-theme', root.dataset.theme);
     } catch {}
@@ -222,6 +234,52 @@ function render() {
     ctx.stroke();
   });
   ctx.globalAlpha = 1;
+}
+if (hero && document.body.classList.contains('home')) {
+  const header = document.querySelector('header.shell');
+  let previousY = scrollY;
+  let touchStartY = null;
+  let revealOnUpwardTouch = false;
+  const updateHeader = () => {
+    const inHero = hero.getBoundingClientRect().bottom > 140;
+    if (scrollY > previousY + 2) revealOnUpwardTouch = false;
+    const focused = header.contains(document.activeElement) || document.activeElement.matches('.skip');
+    document.body.classList.toggle('nav-hidden', inHero && !focused && !revealOnUpwardTouch);
+    previousY = scrollY;
+  };
+  addEventListener('scroll', updateHeader, { passive: true });
+  document.addEventListener('focusin', updateHeader);
+  document.addEventListener('focusout', () => requestAnimationFrame(updateHeader));
+  addEventListener(
+    'touchstart',
+    (event) => {
+      touchStartY = event.touches[0]?.clientY ?? null;
+    },
+    { passive: true },
+  );
+  addEventListener(
+    'touchmove',
+    (event) => {
+      const y = event.touches[0]?.clientY;
+      if (touchStartY !== null && y !== undefined && y - touchStartY > 12) {
+        revealOnUpwardTouch = true;
+        updateHeader();
+      }
+    },
+    { passive: true },
+  );
+  updateHeader();
+  const sections = document.querySelectorAll('.section');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('in-view');
+        }),
+      { threshold: 0.15 },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
 }
 if (hero && canvas) {
   requestAnimationFrame(() =>

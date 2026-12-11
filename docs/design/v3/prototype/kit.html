@@ -38,13 +38,14 @@
       >
       <nav aria-label="Main navigation">
         <a href="index.html">Home</a><a href="lab.html">Lab</a><a href="writing.html">Writing</a>
-        <div
-          class="themes"
-          role="group"
-          aria-label="Color theme"
-        >
-          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
-          ><button data-theme-choice="night">Night</button>
+        <div class="themes">
+          <button
+            type="button"
+            class="theme-cycle"
+            aria-label="Theme: Day. Switch to Sunset"
+          >
+            <span aria-hidden="true">☀</span>
+          </button>
         </div>
       </nav>
     </header>

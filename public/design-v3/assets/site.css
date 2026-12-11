@@ -757,3 +757,136 @@ footer {
     animation: none !important;
   }
 }
+
+/* Home navigation floats above the field and remains focusable when tucked away. */
+.home header.shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: none;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--hair);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.home.nav-hidden header.shell:not(:focus-within) {
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home .skip:focus {
+  position: fixed;
+  z-index: 50;
+}
+
+.home .hero {
+  min-height: 100svh;
+}
+
+.theme-cycle {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hair) !important;
+  border-radius: 50%;
+  font:
+    24px/1 Georgia,
+    serif;
+}
+
+.theme-cycle svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+
+.theme-cycle:hover {
+  box-shadow: 0 0 18px var(--glow);
+}
+
+/* Decorative growth lives below content, never under its reading area. */
+.home .section {
+  overflow: hidden;
+  padding-bottom: clamp(110px, 14vw, 190px);
+}
+
+.home .section::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  bottom: 18px;
+  right: -8%;
+  width: 55%;
+  height: 42px;
+  border-bottom: 1px solid var(--light);
+  border-radius: 50%;
+  box-shadow:
+    0 9px 24px -12px var(--glow),
+    0 15px 25px -13px var(--glow);
+  opacity: 0.42;
+  transform: rotate(-3deg);
+}
+
+.home .section.in-view::after {
+  animation: hypha-breathe 5s ease-in-out infinite alternate;
+}
+
+.home .section.in-view .entries li {
+  animation: root-arrive 0.8s ease-out both;
+}
+
+.home .section.in-view .entries li:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.home .section.in-view .entries li:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.home .entries a {
+  transition:
+    text-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.home .entries a:hover,
+.home .entries a:focus-visible {
+  text-shadow: 0 0 18px var(--glow);
+}
+
+@keyframes hypha-breathe {
+  from {
+    transform: rotate(-3deg) scaleX(0.85);
+    opacity: 0.3;
+  }
+
+  to {
+    transform: rotate(1deg) scaleX(1.08);
+    opacity: 0.8;
+  }
+}
+
+@keyframes root-arrive {
+  from {
+    transform: translateX(-16px);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (width <= 700px) {
+  .home .hero {
+    min-height: 1000px;
+  }
+
+  .home header.shell {
+    padding-block: 10px;
+  }
+}

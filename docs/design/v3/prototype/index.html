@@ -24,7 +24,7 @@
       } catch {}
     </script>
   </head>
-  <body>
+  <body class="home">
     <a
       class="skip"
       href="#main"
@@ -39,13 +39,14 @@
       <nav aria-label="Main navigation">
         <a href="#projects">Projects</a><a href="#writing">Writing</a><a href="lab.html">Lab</a
         ><a href="#about">About</a>
-        <div
-          class="themes"
-          role="group"
-          aria-label="Color theme"
-        >
-          <button data-theme-choice="day">Day</button><button data-theme-choice="sunset">Sunset</button
-          ><button data-theme-choice="night">Night</button>
+        <div class="themes">
+          <button
+            type="button"
+            class="theme-cycle"
+            aria-label="Theme: Day. Switch to Sunset"
+          >
+            <span aria-hidden="true">☀</span>
+          </button>
         </div>
       </nav>
     </header>
@@ -102,28 +103,6 @@
               >About</a
             >
           </li>
-          <li
-            class="child"
-            style="--x: 46%; --y: 56%; --mx: 19%; --my: 67%"
-          >
-            <a
-              href="#jj-dev"
-              data-node="jjdev"
-              data-copy="My personal portfolio and writing space, designed and built from scratch with Nuxt 4, Tailwind v4, and a three-theme design token system."
-              >jj-dev</a
-            >
-          </li>
-          <li
-            class="child"
-            style="--x: 91%; --y: 35%; --mx: 68%; --my: 93%"
-          >
-            <a
-              href="writing.html"
-              data-node="habit"
-              data-copy="On stillness, boredom, and the quiet gift of doing nothing"
-              >A Habit of Nothing</a
-            >
-          </li>
         </ul>
         <aside
           class="node-detail"
@@ -167,7 +146,7 @@
         </p>
         <ul class="entries">
           <li>
-            <span class="entry-meta">07 AUG 2026</span><a href="writing.html">A Habit of Nothing →</a
+            <span class="entry-meta">07 25 JUN 2026</span><a href="writing.html">A Habit of Nothing →</a
             ><span class="entry-meta">ESSAY</span>
           </li>
           <li>
@@ -176,7 +155,7 @@
             ><span class="entry-meta">PROCESS</span>
           </li>
           <li>
-            <span class="entry-meta">AUG 2026</span
+            <span class="entry-meta">25 JUN 2026</span
             ><a href="https://jens-johnson.com/picks/2026-08-hyperfixations">This Month's Hyperfixations ↗</a
             ><span class="entry-meta">PICKS</span>
           </li>
@@ -201,7 +180,7 @@
           Software engineer based in San Diego. I'm interested in creating products and technology that are rooted in
           human-centered design, supported by thoughtful systems, and presented through seamless, intuitive experiences.
         </p>
-        <a href="https://jens-johnson.com/about">More about Jens ↗</a>
+        <a href="https://jens-johnson.com/about">More about me</a>
       </section>
     </main>
     <footer>Jens Johnson · Interactive prototype · No live data <a href="kit.html">View the design kit →</a></footer>
