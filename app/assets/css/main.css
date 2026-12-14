@@ -34,11 +34,36 @@
 
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'JJ Fraunces';
+  src: url('/fonts/fraunces-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 /**
  * ─── Design Tokens (@theme) ──────────────────────────────────────────────────────────────────────────────────────────
  *
  * Day theme values are defaults. Sunset/Night override below via data-theme selectors.
  */
+@theme static {
+  --color-mycelium-bg: #e5edcf;
+  --color-mycelium-surface: #f5f8e9;
+  --color-mycelium-ink: #172a20;
+  --color-mycelium-ink-muted: #284837;
+  --color-mycelium-accent: #33633e;
+  --color-mycelium-focus: #114d9a;
+  --color-mycelium-border: #547860;
+  --color-mycelium-glow: #87bd73;
+}
+
 @theme {
   /* ── Semantic color tokens ─────────────────────────────────────────────────────────────────────────────────────── */
   --color-bg: #f8f4ee;
@@ -74,9 +99,9 @@
 
   /* ── Font families ─────────────────────────────────────────────────────────────────────────────────────────────── */
   --font-display: 'Syne', sans-serif;
-  --font-heading: 'Fraunces', Georgia, serif;
+  --font-heading: 'JJ Fraunces', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', Menlo, 'Courier New', monospace;
+  --font-mono: 'IBM Plex Mono', Menlo, 'Courier New', monospace;
 
   /* ── Type scale ────────────────────────────────────────────────────────────────────────────────────────────────── */
   --text-display: 6rem;
@@ -149,6 +174,15 @@
 
 /* ─── Sunset ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-theme='sunset'] {
+  --color-mycelium-bg: #57362d;
+  --color-mycelium-surface: #70483a;
+  --color-mycelium-ink: #fff3dc;
+  --color-mycelium-ink-muted: #ffe2c2;
+  --color-mycelium-accent: #ffca92;
+  --color-mycelium-focus: #d6e8ff;
+  --color-mycelium-border: #d8a988;
+  --color-mycelium-glow: #f0a971;
+
   --color-bg: #140c08;
   --color-surface: #201208;
   --color-border: #2c1608;
@@ -161,6 +195,15 @@
 
 /* ─── Night ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-theme='night'] {
+  --color-mycelium-bg: #092720;
+  --color-mycelium-surface: #143a2c;
+  --color-mycelium-ink: #edffe3;
+  --color-mycelium-ink-muted: #cef0d6;
+  --color-mycelium-accent: #a7efb9;
+  --color-mycelium-focus: #d2e6ff;
+  --color-mycelium-border: #99c9a2;
+  --color-mycelium-glow: #a6f6a8;
+
   --color-bg: #080c12;
   --color-surface: #0e1820;
   --color-border: #162030;

@@ -59,7 +59,11 @@ export function useTheme(): IUseThemeReturn {
     // Stamp the attribute and persist the preference; both are client-only concerns
     if (import.meta.client) {
       document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem(STORAGE_KEY, next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // The theme can still change for this visit when storage is unavailable.
+      }
     }
   }
 
@@ -78,8 +82,7 @@ export function useTheme(): IUseThemeReturn {
   }
 
   /**
-   * A utility method to read the persisted preference from localStorage on client mount, falling back to the default
-   * theme when nothing valid is stored
+   * Synchronizes Vue with the pre-paint theme, falling back to the default when nothing valid was applied
    * @internal
    * @function
    */
@@ -89,10 +92,8 @@ export function useTheme(): IUseThemeReturn {
       return;
     }
 
-    // Apply the stored preference when it names a known theme; otherwise fall back to the default
-    const stored: TTheme | null = localStorage.getItem(STORAGE_KEY) as TTheme | null;
-    const preferred: TTheme = stored && THEMES.includes(stored) ? stored : DEFAULT_THEME;
-    setTheme(preferred);
+    const applied: TTheme | undefined = document.documentElement.dataset.theme as TTheme | undefined;
+    theme.value = applied && THEMES.includes(applied) ? applied : DEFAULT_THEME;
   }
 
   /* ─── Return ───────────────────────────────────────────────────────────────────────────────────────────────────── */
