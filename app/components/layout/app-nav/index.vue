@@ -75,7 +75,7 @@ const links: { label: string; to: string }[] = [
     to: '/projects',
   },
   {
-    label: 'Blog',
+    label: 'Writing',
     to: '/blog',
   },
   {
@@ -141,7 +141,7 @@ watch(
   >
     <!-- ─── Main bar ─────────────────────────────────────────────────────────── -->
     <nav aria-label="Main navigation">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-3 py-4 sm:px-6">
         <!-- Logo mark + wordmark -->
         <NuxtLink
           to="/"
@@ -150,7 +150,7 @@ watch(
         >
           <BrandLogoMark class="size-7 shrink-0" />
 
-          <span class="font-display text-h5 font-bold tracking-tight">Jens Johnson</span>
+          <span class="font-display text-h5 hidden font-bold tracking-tight min-[420px]:inline">Jens Johnson</span>
         </NuxtLink>
 
         <!-- Desktop links -->
@@ -183,7 +183,7 @@ watch(
           <!-- Theme toggle -->
           <button
             type="button"
-            class="border-border text-ink-muted hover:border-accent hover:text-accent focus-visible:outline-mycelium-focus flex size-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="border-border text-ink-muted hover:border-accent hover:text-accent focus-visible:outline-mycelium-focus flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             :aria-label="themeLabel"
             @click="cycleTheme"
           >
