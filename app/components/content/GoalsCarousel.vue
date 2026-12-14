@@ -134,7 +134,7 @@ function onScroll(): void {
       role="region"
       aria-label="Goals"
       tabindex="0"
-      class="scrollbar-hide -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 md:hidden"
+      class="scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:hidden"
       @scroll.passive="onScroll"
     >
       <article
@@ -228,6 +228,8 @@ function onScroll(): void {
 }
 
 .scrollbar-hide {
+  margin-inline: calc(-1 * var(--writing-gutter, 1.5rem));
+  padding-inline: var(--writing-gutter, 1.5rem);
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
