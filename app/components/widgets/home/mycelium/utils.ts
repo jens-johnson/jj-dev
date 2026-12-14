@@ -26,7 +26,7 @@ export function shouldPreview(
   return touch && event.detail > 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
 }
 
-/** Keep navigation visible after a pull down until the visitor scrolls forward again. */
+/** Keep navigation visible after a pull down until scrolling forward or returning to the top. */
 export function keepRevealed(revealed: boolean, previous: number, current: number): boolean {
-  return revealed && current <= previous;
+  return revealed && current <= previous && (current > 0 || previous <= 0);
 }

@@ -137,32 +137,30 @@ watch(
 
 <template>
   <header
-    class="border-border bg-bg/80 top-0 z-50 border-b backdrop-blur-md transition-[transform,background-color,border-color] duration-[--duration-theme] motion-reduce:transition-none"
+    class="shell bg-mycelium-surface text-mycelium-ink border-mycelium-border top-0 z-50 border-b font-mono text-xs backdrop-blur-md transition-[transform,background-color,border-color] duration-[--duration-theme] motion-reduce:transition-none"
     :class="[
       overlaysHero && interactive ? 'fixed inset-x-0' : 'sticky',
-      interactive && overlaysHero && heroInView
+      interactive && overlaysHero && heroInView && !menuOpen
         ? 'pointer-events-none -translate-y-full peer-focus:pointer-events-auto peer-focus:translate-y-0 focus-within:pointer-events-auto focus-within:translate-y-0'
         : '',
     ]"
   >
     <!-- ─── Main bar ─────────────────────────────────────────────────────────── -->
     <nav aria-label="Main navigation">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-3 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-[5vw] py-2.5 md:gap-5 md:py-4">
         <!-- Logo mark + wordmark -->
         <NuxtLink
           to="/"
-          class="text-ink hover:text-accent flex items-center gap-2.5 transition-colors"
+          class="font-heading mr-auto text-[22px] font-bold tracking-tight max-sm:text-[19px]"
           aria-label="Jens Johnson, home"
         >
-          <BrandLogoMark class="size-7 shrink-0" />
-
-          <span class="font-display text-h5 hidden font-bold tracking-tight min-[420px]:inline">Jens Johnson</span>
-        </NuxtLink>
+          jens<span class="text-mycelium-accent">.</span>johnson</NuxtLink
+        >
 
         <!-- Desktop links -->
         <ul
-          class="flex flex-wrap items-center gap-3 md:gap-8"
-          :class="interactive ? 'max-md:hidden' : 'px-2'"
+          class="flex flex-wrap items-center gap-3 md:gap-5"
+          :class="interactive ? 'max-md:hidden' : 'max-md:order-last max-md:w-full max-md:justify-between'"
           role="list"
         >
           <li
@@ -171,7 +169,7 @@ watch(
           >
             <NuxtLink
               :to="link.to"
-              class="text-body-sm text-ink-muted hover:text-ink relative font-medium transition-colors"
+              class="relative py-3 underline-offset-4 hover:underline"
               active-class="text-ink"
             >
               {{ link.label }}
@@ -193,11 +191,12 @@ watch(
             type="button"
             class="border-border text-ink-muted hover:border-accent hover:text-accent focus-visible:outline-mycelium-focus flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             :aria-label="themeLabel"
+            @mousedown.prevent
             @click="cycleTheme"
           >
             <Icon
               :name="themeIcon"
-              size="16"
+              size="23"
               aria-hidden="true"
             />
           </button>
@@ -209,14 +208,15 @@ watch(
           <button
             v-if="interactive"
             type="button"
-            class="border-border text-ink-muted hover:border-accent hover:text-accent flex size-9 items-center justify-center rounded-full border transition-colors md:hidden"
+            class="border-border text-ink-muted hover:border-accent hover:text-accent flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors md:hidden"
             :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
             :aria-expanded="menuOpen"
+            @mousedown.prevent
             @click="menuOpen = !menuOpen"
           >
             <Icon
               :name="menuOpen ? 'lucide:x' : 'lucide:menu'"
-              size="16"
+              size="23"
             />
           </button>
         </div>
@@ -236,7 +236,7 @@ watch(
           class="border-border border-t md:hidden"
         >
           <ul
-            class="mx-auto max-w-6xl space-y-1 px-6 py-3"
+            class="px-[5vw] py-3"
             role="list"
           >
             <li
@@ -245,7 +245,7 @@ watch(
             >
               <NuxtLink
                 :to="link.to"
-                class="text-body text-ink-muted hover:bg-surface hover:text-ink block rounded-md px-3 py-2.5 font-medium transition-colors"
+                class="text-mycelium-ink hover:bg-mycelium-bg font-heading block px-3 py-2 text-2xl"
                 active-class="bg-surface text-ink"
               >
                 {{ link.label }}
@@ -257,3 +257,22 @@ watch(
     </nav>
   </header>
 </template>
+<style scoped>
+.shell {
+  --color-bg: var(--color-mycelium-surface);
+  --color-border: var(--color-mycelium-border);
+  --color-ink: var(--color-mycelium-ink);
+  --color-ink-muted: var(--color-mycelium-ink-muted);
+  --color-accent: var(--color-mycelium-accent);
+  --color-surface: var(--color-mycelium-bg);
+}
+
+.shell :deep(:focus-visible) {
+  outline: 2px solid var(--color-mycelium-focus);
+  outline-offset: 3px;
+}
+
+.shell button:hover {
+  box-shadow: 0 0 18px var(--color-mycelium-glow);
+}
+</style>

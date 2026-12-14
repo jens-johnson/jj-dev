@@ -38,8 +38,8 @@ describe('Home gestures', () => {
   it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])('preserves %s activation', (key) => {
     expect(shouldPreview(true, { ...click, [key]: true })).toBe(false);
   });
-  it('holds the upward reveal at the top until the next forward scroll', () => {
-    expect(keepRevealed(true, 80, 0)).toBe(true);
+  it('resets a reveal on return to the top but permits a fresh pull there', () => {
+    expect(keepRevealed(true, 80, 0)).toBe(false);
     expect(keepRevealed(true, 0, 0)).toBe(true);
     expect(keepRevealed(true, 0, 20)).toBe(false);
     expect(keepRevealed(false, 20, 0)).toBe(false);

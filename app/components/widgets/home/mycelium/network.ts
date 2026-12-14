@@ -37,7 +37,7 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const camera = { x: 0, y: 0 };
   let pointer: IPoint | null = null;
-  const spores: IPoint[] = [];
+  const spores: (IPoint & { born: number })[] = [];
   let frame = 0;
   let visible = false;
   const links = Array.from(hero.querySelectorAll<HTMLAnchorElement>('[data-node]'));
@@ -56,6 +56,58 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
     });
     schedule();
   }
+  /** Only retain strand paths while a pulse needs them. */
+  function activeMesh(clock: number): Path2D | null {
+    if (reduced.matches) {
+      spores.length = 0;
+    }
+    while (spores[0] && clock - spores[0].born >= 2200) {
+      spores.shift();
+    }
+    return spores.length ? new Path2D() : null;
+  }
+
+  /** Sweep a bright band over the strands as the new growth recedes. */
+  function drawSpores(
+    ctx: CanvasRenderingContext2D,
+    mesh: Path2D,
+    clock: number,
+    line: string,
+    glow: string,
+    ink: string,
+  ): void {
+    const { clientWidth: w, clientHeight: h } = hero;
+    for (const spore of spores) {
+      const age = Math.max(0, clock - spore.born) / 2200;
+      const radius = age * Math.min(920, Math.hypot(w, h));
+      const { x, y } = spore;
+      const band = ctx.createRadialGradient(x, y, Math.max(0, radius - 90), x, y, radius + 90);
+      band.addColorStop(0, 'transparent');
+      band.addColorStop(0.5, ink);
+      band.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = band;
+      ctx.lineWidth = 2.6;
+      ctx.stroke(mesh);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = line;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 10;
+      for (let arm = 0; arm < 6; arm++) {
+        ctx.rotate(Math.PI / 3);
+        const reach = (68 + 22 * Math.cos(arm * 4)) * Math.sin((Math.min(1, age * 3) * Math.PI) / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(reach * 0.55, reach * 0.36, reach, 0);
+        ctx.moveTo(reach * 0.52, reach * 0.18);
+        ctx.lineTo(reach * 0.74, reach * 0.44);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   /** Draw the breathing mesh and its four focus paths. */
   function render(clock: number): void {
     const ctx = context;
@@ -77,8 +129,8 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
       glow = style.getPropertyValue('--color-mycelium-glow').trim(),
       mobile = w < 700,
       time = reduced.matches ? 0 : clock * 0.001,
-      targetX = pointer && !reduced.matches ? (pointer.x / w - 0.5) * w * 0.28 : 0,
-      targetY = pointer && !reduced.matches ? (pointer.y / h - 0.5) * h * 0.22 : 0;
+      targetX = pointer && !reduced.matches ? (pointer.x / w - 0.5) * w * 0.38 : 0,
+      targetY = pointer && !reduced.matches ? (pointer.y / h - 0.5) * h * 0.32 : 0;
     if (reduced.matches) {
       camera.x = 0;
       camera.y = 0;
@@ -86,18 +138,42 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
     camera.x += (targetX - camera.x) * 0.035;
     camera.y += (targetY - camera.y) * 0.035;
     const center = { x: w * (mobile ? 0.5 : 0.68), y: h * 0.53 };
-    const breathe = 1 + Math.sin(time * 0.48) * 0.065;
+    const breathe = 1 + Math.sin(time * 0.63) * 0.105;
     const anchors = Array.from({ length: mobile ? 7 : 11 }, (_, i) => {
       const angle = (i * Math.PI * 2) / (mobile ? 7 : 11);
-      const radius = 0.44 + 0.12 * Math.sin(i * 4.7 + time * 0.3);
+      const radius = 0.48 + 0.14 * Math.sin(i * 4.7 + time * 0.3);
       return {
-        x: center.x + Math.cos(angle) * w * radius * breathe - camera.x + Math.sin(time * 0.35 + i) * 14,
-        y: center.y + Math.sin(angle) * h * radius * breathe - camera.y + Math.cos(time * 0.4 + i * 2) * 12,
+        x: center.x + Math.cos(angle) * w * radius * breathe - camera.x + Math.sin(time * 0.46 + i) * 28,
+        y: center.y + Math.sin(angle) * h * radius * breathe - camera.y + Math.cos(time * 0.55 + i * 2) * 25,
       };
     });
     ctx.strokeStyle = line;
     ctx.fillStyle = glow;
-    // A loose mesh, rather than a single trunk, extends beyond the viewport.
+    const mesh = activeMesh(clock);
+
+    // Continue strands through each edge, with their endpoints outside the camera.
+    anchors.forEach((a, i) => {
+      const angle = (2 * Math.PI * i) / anchors.length;
+      const x = w * (0.5 + 1.22 * Math.cos(angle)) - camera.x;
+      const y = h * (0.5 + 1.22 * Math.sin(angle)) - camera.y;
+      for (let j = 0; j < (mobile ? 4 : 7); j++) {
+        const path = new Path2D();
+        const drift = Math.sin(time * 0.65 + i + j) * 0.14;
+        path.moveTo(a.x, a.y);
+        path.bezierCurveTo(
+          a.x + w * drift,
+          a.y + h * (j - 3) * 0.06,
+          w * (0.39 + 0.08 * j) - camera.x,
+          h * (0.52 + drift) - camera.y,
+          x,
+          y,
+        );
+        ctx.globalAlpha = 0.13 + 0.04 * Math.cos(i + j + time);
+        ctx.lineWidth = j === 0 ? 1.4 : 0.8;
+        ctx.stroke(path);
+        mesh?.addPath(path);
+      }
+    });
     anchors.forEach((a, i) => {
       const b = anchors[(i + 3) % anchors.length] ?? center;
       for (let j = 0; j < (mobile ? 4 : 7); j++) {
@@ -106,7 +182,7 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
         const bendY = center.y + Math.cos(i * 2 + j) * h * 0.2 - camera.y * 0.7 + wave;
         ctx.globalAlpha = 0.12 + 0.07 * (1 + Math.sin(time * 0.8 + i + j));
         ctx.lineWidth = j === 0 ? 1.5 : 0.65;
-        ctx.beginPath();
+        const strand = new Path2D();
         for (let step = 0; step <= 18; step++) {
           const u = step / 18;
           const envelope = Math.sin(Math.PI * u);
@@ -115,12 +191,13 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
           const x = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * bendX + u * u * b.x + ripple + spread;
           const y = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * bendY + u * u * b.y + ripple * 0.6 + spread * 0.5;
           if (!step) {
-            ctx.moveTo(x, y);
+            strand.moveTo(x, y);
           } else {
-            ctx.lineTo(x, y);
+            strand.lineTo(x, y);
           }
         }
-        ctx.stroke();
+        ctx.stroke(strand);
+        mesh?.addPath(strand);
         if (j === 0) {
           const t = reduced.matches ? 0.5 : (time * 0.045 + i / anchors.length) % 1;
           const x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * bendX + t * t * b.x;
@@ -187,17 +264,9 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
         }
       });
     }
-    spores.forEach((s) => {
-      ctx.globalAlpha = 0.55;
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y);
-      ctx.quadraticCurveTo(s.x + 12, s.y - 20, s.x + 24, s.y - 38);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(s.x + 12, s.y - 20);
-      ctx.lineTo(s.x - 4, s.y - 34);
-      ctx.stroke();
-    });
+    if (mesh) {
+      drawSpores(ctx, mesh, clock, line, glow, style.getPropertyValue('--color-mycelium-ink').trim());
+    }
     ctx.globalAlpha = 1;
   }
   /** Render a single frame for reduced motion and pause outside the viewport. */
@@ -254,8 +323,12 @@ export function mountNetwork(hero: HTMLElement, canvas: HTMLCanvasElement): () =
         return;
       }
       const rect = hero.getBoundingClientRect();
-      spores.push({ x: event.clientX - rect.left, y: event.clientY - rect.top });
-      if (spores.length > 8) {
+      spores.push({
+        born: performance.now(),
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      });
+      if (spores.length > 4) {
         spores.shift();
       }
     },

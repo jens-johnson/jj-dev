@@ -63,9 +63,11 @@ onMounted(() => {
     hidden.value = !revealed && element.getBoundingClientRect().bottom > 85;
   };
   let start = 0;
+  let startedInHero = false;
   window.addEventListener(
     'touchstart',
     (e) => {
+      startedInHero = element.getBoundingClientRect().bottom > 85;
       start = e.touches[0]?.clientY ?? 0;
     },
     { passive: true, signal },
@@ -73,7 +75,8 @@ onMounted(() => {
   window.addEventListener(
     'touchmove',
     (e) => {
-      if ((e.touches[0]?.clientY ?? 0) > start + 16) {
+      if (startedInHero && (e.touches[0]?.clientY ?? 0) > start + 16) {
+        startedInHero = false;
         revealed = true;
         update();
       }
