@@ -66,7 +66,7 @@ const props = defineProps<IBentoGridProps>();
       :shine-opacity="card.type === 'embed' ? 0 : undefined"
       :class="[
         bentoSpanClass(card.size),
-        'group border-border bg-surface hover:border-accent/50 relative flex flex-col overflow-hidden rounded-2xl border transition-colors',
+        'group bg-surface relative flex flex-col overflow-hidden rounded-[1.5rem_0.5rem] transition-shadow hover:shadow-[0_0_22px_var(--color-mycelium-glow)]',
       ]"
     >
       <WidgetsBlogBentoTile :card="card" />

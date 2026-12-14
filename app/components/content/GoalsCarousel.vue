@@ -131,6 +131,9 @@ function onScroll(): void {
     <!-- ── Mobile: horizontal snap carousel ────────────────────────────── -->
     <div
       ref="scrollContainer"
+      role="region"
+      aria-label="Goals"
+      tabindex="0"
       class="scrollbar-hide -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 md:hidden"
       @scroll.passive="onScroll"
     >

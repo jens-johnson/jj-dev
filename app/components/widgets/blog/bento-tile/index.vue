@@ -88,7 +88,7 @@ const isWide: ComputedRef<boolean> = computed((): boolean => props.card.size ===
   <component
     :is="rootTag"
     v-bind="rootAttrs"
-    class="relative flex h-full flex-col focus:outline-none"
+    class="relative flex h-full flex-col focus-visible:outline-offset-[-4px]"
   >
     <!-- ─── Image tile (full-bleed) ───────────────────────────────────────────── -->
     <template v-if="card.type === 'image'">
@@ -146,9 +146,7 @@ const isWide: ComputedRef<boolean> = computed((): boolean => props.card.size ===
         <div class="flex flex-col p-5">
           <DataCategoryTag :category="card.category" />
 
-          <h3
-            class="font-display text-h5 text-ink group-hover:text-accent mt-2 leading-snug font-bold transition-colors"
-          >
+          <h3 class="font-display text-h5 text-ink mt-2 leading-snug font-bold transition-colors group-hover:underline">
             {{ card.title }}
           </h3>
 
@@ -198,9 +196,7 @@ const isWide: ComputedRef<boolean> = computed((): boolean => props.card.size ===
         <div class="flex flex-col p-5">
           <DataCategoryTag :category="card.category" />
 
-          <h3
-            class="font-display text-h5 text-ink group-hover:text-accent mt-2 leading-snug font-bold transition-colors"
-          >
+          <h3 class="font-display text-h5 text-ink mt-2 leading-snug font-bold transition-colors group-hover:underline">
             {{ card.title }}
           </h3>
 
@@ -219,7 +215,7 @@ const isWide: ComputedRef<boolean> = computed((): boolean => props.card.size ===
       <div class="flex h-full flex-col p-5">
         <DataCategoryTag :category="card.category" />
 
-        <h3 class="font-display text-h5 text-ink group-hover:text-accent mt-2 leading-snug font-bold transition-colors">
+        <h3 class="font-display text-h5 text-ink mt-2 leading-snug font-bold transition-colors group-hover:underline">
           {{ card.title }}
         </h3>
 
