@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
   events.abort();
   cancelAnimationFrame(frame);
   cleanup?.();
-  hidden.value = true;
+  hidden.value = false;
 });
 </script>
 <template>

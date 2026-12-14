@@ -64,6 +64,12 @@ const overlaysHero = computed((): boolean => route.meta.immersiveHero === true);
  */
 const menuOpen = ref(false);
 
+/** Render ordinary links until the menu and theme handlers are available. */
+const interactive = ref(false);
+onMounted(() => {
+  interactive.value = true;
+});
+
 /**
  * The primary navigation links rendered in both the desktop bar and the mobile panel
  * @internal
@@ -133,8 +139,8 @@ watch(
   <header
     class="border-border bg-bg/80 top-0 z-50 border-b backdrop-blur-md transition-[transform,background-color,border-color] duration-[--duration-theme] motion-reduce:transition-none"
     :class="[
-      overlaysHero ? 'fixed inset-x-0' : 'sticky',
-      overlaysHero && heroInView
+      overlaysHero && interactive ? 'fixed inset-x-0' : 'sticky',
+      interactive && overlaysHero && heroInView
         ? 'pointer-events-none -translate-y-full peer-focus:pointer-events-auto peer-focus:translate-y-0 focus-within:pointer-events-auto focus-within:translate-y-0'
         : '',
     ]"
@@ -155,7 +161,8 @@ watch(
 
         <!-- Desktop links -->
         <ul
-          class="hidden items-center gap-8 md:flex"
+          class="flex flex-wrap items-center gap-3 md:gap-8"
+          :class="interactive ? 'max-md:hidden' : 'px-2'"
           role="list"
         >
           <li
@@ -182,6 +189,7 @@ watch(
         <div class="flex items-center gap-2">
           <!-- Theme toggle -->
           <button
+            v-if="interactive"
             type="button"
             class="border-border text-ink-muted hover:border-accent hover:text-accent focus-visible:outline-mycelium-focus flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             :aria-label="themeLabel"
@@ -199,6 +207,7 @@ watch(
 
           <!-- Hamburger (mobile only) -->
           <button
+            v-if="interactive"
             type="button"
             class="border-border text-ink-muted hover:border-accent hover:text-accent flex size-9 items-center justify-center rounded-full border transition-colors md:hidden"
             :aria-label="menuOpen ? 'Close menu' : 'Open menu'"

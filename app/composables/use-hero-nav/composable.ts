@@ -24,5 +24,5 @@
  * @returns The shared visibility flag updated by the active hero
  */
 export function useHeroNav(): Ref<boolean> {
-  return useState<boolean>('nav-hero-in-view', (): boolean => true);
+  return useState<boolean>('nav-hero-in-view', (): boolean => false);
 }
