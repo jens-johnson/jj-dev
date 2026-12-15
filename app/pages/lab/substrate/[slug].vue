@@ -177,7 +177,7 @@ useSeoMeta({
       </NuxtLink>
 
       <!-- Header -->
-      <header class="flex items-start gap-4">
+      <header class="flex flex-col items-start gap-4 sm:flex-row">
         <span
           class="flex size-14 shrink-0 items-center justify-center rounded-2xl"
           :class="

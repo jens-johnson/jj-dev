@@ -252,7 +252,7 @@ useSeoMeta({
       </NuxtLink>
 
       <!-- Header -->
-      <header class="flex items-start gap-4">
+      <header class="flex flex-col items-start gap-4 sm:flex-row">
         <span
           class="flex size-14 shrink-0 items-center justify-center rounded-2xl"
           :class="isPlanned ? 'border-border text-ink-subtle border border-dashed' : 'bg-accent/10 text-accent'"
@@ -283,7 +283,7 @@ useSeoMeta({
           </p>
         </div>
 
-        <div class="flex shrink-0 flex-col items-end gap-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
           <span
             class="text-caption inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono font-medium"
             :class="serviceStatusOf(service.status).tint"

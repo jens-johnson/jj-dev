@@ -172,7 +172,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
       class="flex flex-1 flex-col gap-5"
     >
       <!-- Header -->
-      <div class="flex items-start gap-3">
+      <div class="flex flex-wrap items-start gap-3">
         <span
           class="flex size-11 shrink-0 items-center justify-center rounded-xl"
           :class="
@@ -187,7 +187,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
           />
         </span>
 
-        <div class="min-w-0 flex-1">
+        <div class="min-w-36 flex-1">
           <p class="text-accent mb-0.5 font-mono text-[10px] tracking-widest uppercase">{{ kindLabel(device.kind) }}</p>
 
           <h3 class="font-display text-h5 text-ink leading-tight font-bold">{{ device.title }}</h3>
