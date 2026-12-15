@@ -19,6 +19,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import '~/assets/css/writing.css';
+
 useSeoMeta({
   title: 'About · Jens Johnson',
   description:
@@ -51,7 +53,7 @@ const TYPEWRITER_WORDS: string[] = [
  * @internal
  * @constant
  */
-const typeText: Ref<string> = ref('');
+const typeText: Ref<string> = ref(TYPEWRITER_WORDS[0] ?? '');
 
 /**
  * The index of the typewriter word currently being typed
@@ -273,168 +275,122 @@ const heroBgImages: { src: string; alt: string }[] = [
  */
 const heroBgIdx: Ref<number> = ref(0);
 
+/** One control governs both animations. Start still until the browser reports its preference. */
+const paused = ref(false);
 /**
- * Whether the hero background is mid cross-fade (fully transparent, safe to swap the image)
- * @internal
- * @constant
+ * Start still until the browser reports its motion preference.
  */
-const heroBgFading: Ref<boolean> = ref(false);
-
+const reduced = ref(true);
 /**
- * The hero carousel interval; held so unmount can cancel it
- * @internal
+ * Motion requires both system and visitor consent.
  */
-let heroBgTimer: ReturnType<typeof setInterval> | null = null;
+const playing = computed(() => !paused.value && !reduced.value);
 
-/**
- * Advances the hero background carousel; fades the current image out, then swaps in the next one once the fade lands
- * @internal
- * @function
- */
-function advanceHeroBg(): void {
-  // Start the cross-fade out
-  heroBgFading.value = true;
-  // Once the fade lands, swap to the next image and fade back in
-  setTimeout((): void => {
-    heroBgIdx.value = (heroBgIdx.value + 1) % heroBgImages.length;
-    heroBgFading.value = false;
-  }, 1000);
-}
-
-/* ─── ENTRANCE ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Whether the entrance animations have been triggered; flips true shortly after mount
- * @internal
- * @constant
- */
-const revealed: Ref<boolean> = ref(false);
-
-onMounted((): void => {
-  // Reveal the page content just after mount so the entrance transitions play
-  setTimeout((): void => {
-    revealed.value = true;
-  }, 80);
-  // Kick off the typewriter and the background carousel on their own cadences
-  typeTimer.value = setTimeout(typeStep, 900);
-  heroBgTimer = setInterval(advanceHeroBg, 5500);
+onMounted(() => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const syncMotion = (): void => {
+    reduced.value = media.matches;
+  };
+  syncMotion();
+  media.addEventListener('change', syncMotion);
+  onBeforeUnmount(() => media.removeEventListener('change', syncMotion));
 });
 
-onUnmounted((): void => {
-  // Tear both timers down so they cannot fire after the page unmounts
-  if (typeTimer.value) {
-    clearTimeout(typeTimer.value);
+watch(playing, (active, _, onCleanup) => {
+  if (!active) {
+    return;
   }
-  if (heroBgTimer) {
-    clearInterval(heroBgTimer);
-  }
+
+  typeTimer.value = setTimeout(typeStep, 900);
+  const carousel = setInterval(() => {
+    heroBgIdx.value = (heroBgIdx.value + 1) % heroBgImages.length;
+  }, 5500);
+
+  onCleanup(() => {
+    if (typeTimer.value) {
+      clearTimeout(typeTimer.value);
+    }
+    clearInterval(carousel);
+    typeText.value = TYPEWRITER_WORDS[typeWordIdx.value] ?? '';
+    typeIsDeleting.value = false;
+  });
 });
 </script>
 
 <template>
-  <div class="bg-bg min-h-screen">
-    <!-- ─── Hero ──────────────────────────────────────────────────────────────── -->
-    <section class="relative overflow-hidden pt-20 pb-24 md:pt-32">
-      <!-- Blended background carousel -->
-      <div class="absolute inset-0">
-        <img
-          :src="heroBgImages[heroBgIdx]?.src"
-          :alt="heroBgImages[heroBgIdx]?.alt"
-          class="h-full w-full object-cover transition-opacity duration-[1200ms] ease-in-out"
-          :class="heroBgFading ? 'opacity-0' : 'opacity-[0.18]'"
-        />
-        <!-- Fade edges into bg so it blends seamlessly -->
-        <div class="from-bg to-bg absolute inset-0 bg-gradient-to-r via-transparent" />
+  <div class="writing">
+    <header class="writing-head">
+      <div class="writing-wrap grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <div class="flex min-h-11 items-center gap-6">
+            <p class="kicker">About me</p>
 
-        <div class="from-bg/60 to-bg absolute inset-0 bg-gradient-to-b via-transparent" />
-      </div>
+            <button
+              v-if="!reduced"
+              type="button"
+              class="border-border min-h-11 rounded-full border px-4 font-mono text-xs hover:underline"
+              :aria-label="paused ? 'Resume text and photos' : 'Pause text and photos'"
+              @click="paused = !paused"
+            >
+              {{ paused ? 'Resume' : 'Pause' }}
+            </button>
+          </div>
 
-      <!-- Content -->
-      <div class="relative mx-auto max-w-6xl px-6">
-        <p
-          class="text-caption text-accent mb-4 font-mono tracking-widest uppercase"
-          :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
-          style="
-            transition:
-              opacity 0.5s ease,
-              transform 0.5s ease;
-            transition-delay: 0ms;
-          "
-        >
-          About me
-        </p>
+          <h1 class="identity my-5">
+            <span class="sr-only">{{ TYPEWRITER_WORDS.join(', ') }}</span>
 
-        <h1
-          class="font-display text-h1 text-ink leading-tight font-bold tracking-tight"
-          :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'"
-          style="
-            transition:
-              opacity 0.7s ease,
-              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-            transition-delay: 80ms;
-          "
-        >
-          <span class="text-accent">{{ typeText }}</span>
+            <span aria-hidden="true"
+              >{{ typeText
+              }}<span
+                v-if="playing"
+                class="text-accent"
+                >|</span
+              ></span
+            >
+          </h1>
 
-          <span
-            class="text-accent"
-            style="animation: blink 1s step-end infinite"
-            >|</span
-          >
-        </h1>
+          <p>
+            Hello! My name is Jens Johnson. I am a full-stack software engineer based in San Diego, California,
+            currently working with the Product Management team at the Gemological Institute of America, where I help
+            build tools and software solutions to empower and serve consumers and manufacturers across the global
+            gemological and diamond industries. I am deeply passionate about the intersection of technology and
+            human-driven design, and I believe that the most impactful products are created when technical excellence
+            meets empathy, creativity, and a genuine understanding of the people they serve.
+          </p>
+        </div>
 
-        <p
-          class="font-body text-body-lg text-ink-muted mt-6 max-w-2xl leading-relaxed"
-          :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
-          style="
-            transition:
-              opacity 0.7s ease,
-              transform 0.7s ease;
-            transition-delay: 200ms;
-          "
-        >
-          Hello! My name is Jens Johnson. I am a full-stack software engineer based in San Diego, California, currently
-          working with the Product Management team at the Gemological Institute of America, where I help build tools and
-          software solutions to empower and serve consumers and manufacturers across the global gemological and diamond
-          industries. I am deeply passionate about the intersection of technology and human-driven design, and I believe
-          that the most impactful products are created when technical excellence meets empathy, creativity, and a
-          genuine understanding of the people they serve.
-        </p>
-      </div>
-    </section>
-
-    <!-- ─── Background ───────────────────────────────────────────────────────── -->
-    <section class="border-border border-t">
-      <div class="mx-auto max-w-6xl px-6 py-20">
-        <!-- Section label -->
-        <p class="text-caption text-ink-subtle mb-10 font-mono tracking-widest uppercase">Background</p>
-
-        <!-- Bento grid; 12 col, 4 row -->
-        <div class="grid auto-rows-auto grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          <!-- A: Location; cols 1–2 -->
-          <ContainmentBentoCard
-            class="border-border bg-surface relative flex flex-col items-start justify-between rounded-2xl border p-6 lg:col-span-2"
-          >
-            <Icon
-              name="lucide:map-pin"
-              size="20"
-              class="text-accent"
+        <figure>
+          <div class="bg-surface relative aspect-square rounded-2xl">
+            <img
+              v-for="(photo, index) in heroBgImages"
+              :key="photo.src"
+              :src="photo.src"
+              :alt="photo.alt"
+              :aria-hidden="index !== heroBgIdx"
+              :class="[
+                index === heroBgIdx ? 'opacity-100' : 'opacity-0',
+                { 'transition-opacity duration-700': playing },
+              ]"
+              class="absolute inset-0 size-full rounded-2xl object-contain"
             />
+          </div>
 
-            <div>
-              <p class="font-display text-h5 text-ink font-bold">San Diego</p>
+          <figcaption class="mt-3 font-mono text-xs">
+            <span>{{ heroBgImages[heroBgIdx]?.alt }}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </header>
 
-              <p class="text-caption text-ink-subtle font-mono">California</p>
-            </div>
-          </ContainmentBentoCard>
+    <section class="writing-wrap">
+      <h2>Background</h2>
 
-          <!-- B: The Engineer; cols 3–10 -->
-          <ContainmentBentoCard
-            class="border-border bg-surface relative flex flex-col justify-start rounded-2xl border p-8 lg:col-span-8"
-          >
-            <p class="text-caption text-accent mb-4 font-mono tracking-widest uppercase">The Engineer</p>
+      <div class="grid items-start gap-10 lg:grid-cols-[2fr_1fr]">
+        <div class="space-y-8">
+          <div>
+            <h3 class="kicker mb-3">The Engineer</h3>
 
-            <p class="font-body text-body text-ink-muted leading-relaxed">
+            <p>
               I'm an engineer in the classical sense. I love understanding how things work, and designing, building, and
               (sometimes) breaking systems to solve problems creatively. But I also consider myself a product-focused,
               design-oriented solutionist: I love understanding how I can employ technological solutions to address
@@ -442,224 +398,147 @@ onUnmounted((): void => {
               intersection of engineering rigor and design focus, and I believe this is where the best products and
               solutions are created.
             </p>
-          </ContainmentBentoCard>
+          </div>
 
-          <!-- C: Years; cols 11–12 -->
-          <ContainmentBentoCard
-            class="border-border bg-bg relative flex flex-col items-start justify-between rounded-2xl border p-6 lg:col-span-2"
-          >
-            <Icon
-              name="lucide:briefcase"
-              size="20"
-              class="text-accent"
-            />
+          <div>
+            <h3 class="kicker mb-3">The Builder</h3>
 
-            <div>
-              <p class="font-display text-h5 text-ink font-bold">5+ Years</p>
-
-              <p class="text-caption text-ink-subtle font-mono">Industry experience</p>
-            </div>
-          </ContainmentBentoCard>
-
-          <!-- D: Quote; cols 1–4 -->
-          <ContainmentBentoCard
-            :intensity="8"
-            :shine-opacity="0.08"
-            class="bg-accent/10 relative flex flex-col justify-center rounded-2xl p-8 lg:col-span-4"
-          >
-            <span class="font-display text-accent mb-3 block text-4xl leading-none opacity-50">"</span>
-
-            <p class="font-body text-body-lg text-ink leading-relaxed font-medium">
-              Technology is best when grounded in natural principles and designed in service of the people that use it.
-            </p>
-          </ContainmentBentoCard>
-
-          <!-- E: The Builder; cols 5–12 -->
-          <ContainmentBentoCard class="border-border bg-surface relative rounded-2xl border p-8 lg:col-span-8">
-            <p class="text-caption text-accent mb-4 font-mono tracking-widest uppercase">The Builder</p>
-
-            <p class="font-body text-body text-ink-muted leading-relaxed">
+            <p>
               My professional career has provided me with the ability to develop and create solutions for a variety of
               organizations and end-users, from designing sport research platforms at Nike to developing data center
               observability, reliability, and sustainability tools for Amazon Web Services. I enjoy the entropy and
               complexity of full-stack development: orchestrating microservices, building omni-source data pipelines,
               and working closely with end-users to define seamless, accessible, and elegant interfaces.
             </p>
-          </ContainmentBentoCard>
+          </div>
 
-          <!-- F: The Human; cols 1–8 -->
-          <ContainmentBentoCard class="border-border bg-surface relative rounded-2xl border p-8 lg:col-span-8">
-            <p class="text-caption text-accent mb-4 font-mono tracking-widest uppercase">The Human</p>
+          <div>
+            <h3 class="kicker mb-3">The Human</h3>
 
-            <p class="font-body text-body text-ink-muted leading-relaxed">
+            <p>
               When I'm not behind a keyboard, my passions lie outdoors: hiking, trail running, going to the beach to
               catch a sunset on the southern California coast. You'll inevitably see some "non-tech" subject matter on
               this site, and I hope it gives you a chance to see all sides of me. Whether navigating terrain on a trail
               run or designing a new product, I believe nature and technology have a surprising amount of crossover.
             </p>
-          </ContainmentBentoCard>
+          </div>
+        </div>
 
-          <!-- G: GitHub + Strava metrics card (cols 9–12) -->
-          <ContainmentBentoCard class="border-border bg-surface relative rounded-2xl border p-6 lg:col-span-4">
-            <WidgetsMetricsCard />
-          </ContainmentBentoCard>
+        <div class="space-y-8">
+          <div class="flex flex-wrap justify-between gap-4">
+            <p>San Diego<span class="kicker block">California</span></p>
+
+            <p>5+ Years<span class="kicker block">Industry experience</span></p>
+          </div>
+
+          <blockquote class="text-accent border-l pl-5 text-2xl italic">
+            “Technology is best when grounded in natural principles and designed in service of the people that use it.”
+          </blockquote>
+
+          <div class="bg-surface rounded-2xl p-5"><WidgetsMetricsCard /></div>
         </div>
       </div>
     </section>
 
-    <!-- ─── Experience ────────────────────────────────────────────────────────── -->
-    <section class="border-border bg-surface border-t">
-      <div class="mx-auto max-w-6xl px-6 py-20">
-        <div class="mb-12 grid gap-4 md:grid-cols-[200px_1fr]">
-          <p class="text-caption text-ink-subtle font-mono tracking-widest uppercase">Experience</p>
+    <section class="writing-wrap">
+      <h2>Experience</h2>
 
-          <p class="font-body text-body text-ink-muted">
-            5+ years across sports technology, cloud infrastructure, and gemological science.
-          </p>
+      <p class="text-ink-muted mb-8">
+        5+ years across sports technology, cloud infrastructure, and gemological science.
+      </p>
+
+      <article
+        v-for="role in experience"
+        :key="role.org + role.dates"
+        class="border-border relative grid gap-5 border-l pb-12 pl-6 last:pb-0 md:grid-cols-[220px_1fr]"
+      >
+        <div>
+          <span class="bg-accent absolute top-1 -left-1 size-2 rounded-full" />
+
+          <p class="kicker mb-2">{{ role.orgShort }} <span v-if="role.current">· Now</span></p>
+
+          <p class="text-ink-muted font-mono text-sm">{{ role.dates }}<br />{{ role.location }}</p>
         </div>
 
-        <div class="space-y-0">
-          <div
-            v-for="(role, i) in experience"
-            :key="role.org + role.dates"
-            class="border-border grid gap-6 border-t py-10 md:grid-cols-[200px_1fr]"
-            :class="i === experience.length - 1 ? 'border-b' : ''"
+        <div>
+          <h3 class="text-3xl leading-tight">{{ role.title }}</h3>
+
+          <p class="text-ink-muted mt-1 mb-5">{{ role.org }}</p>
+
+          <ul class="max-w-prose space-y-4">
+            <li
+              v-for="highlight in role.highlights"
+              :key="highlight"
+            >
+              {{ highlight }}
+            </li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="writing-wrap">
+      <h2>Stack</h2>
+
+      <div
+        v-for="group in stack"
+        :key="group.category"
+        class="border-border grid items-baseline gap-3 border-t py-5 md:grid-cols-[240px_1fr]"
+      >
+        <h3 class="kicker">{{ group.category }}</h3>
+
+        <ul class="flex flex-wrap gap-x-6 gap-y-2">
+          <li
+            v-for="item in group.items"
+            :key="item"
           >
-            <!-- Left: meta -->
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="text-caption text-accent font-mono font-medium tracking-widest uppercase">
-                  {{ role.orgShort }}
-                </span>
-
-                <span
-                  v-if="role.current"
-                  class="bg-accent/10 text-caption text-accent rounded-full px-2 py-0.5 font-mono"
-                >
-                  Now
-                </span>
-              </div>
-
-              <p class="font-body text-body-sm text-ink-subtle">{{ role.dates }}</p>
-
-              <p class="font-body text-body-sm text-ink-subtle">{{ role.location }}</p>
-            </div>
-
-            <!-- Right: content -->
-            <div>
-              <h3 class="font-display text-h5 text-ink mb-1 font-bold">{{ role.title }}</h3>
-
-              <p class="font-body text-body-sm text-ink-muted mb-4">{{ role.org }}</p>
-
-              <ul class="space-y-2.5">
-                <li
-                  v-for="highlight in role.highlights"
-                  :key="highlight"
-                  class="font-body text-body text-ink-muted flex gap-3"
-                >
-                  <span
-                    class="bg-accent mt-2 size-1 shrink-0 rounded-full"
-                    aria-hidden="true"
-                  />
-                  {{ highlight }}
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
+            {{ item }}
+          </li>
+        </ul>
       </div>
     </section>
 
-    <!-- ─── Stack ─────────────────────────────────────────────────────────────── -->
-    <section class="border-border border-t">
-      <div class="mx-auto max-w-6xl px-6 py-20">
-        <div class="mb-12 grid gap-4 md:grid-cols-[200px_1fr]">
-          <p class="text-caption text-ink-subtle font-mono tracking-widest uppercase">Stack</p>
-        </div>
+    <section class="writing-wrap">
+      <h2>Connect</h2>
 
-        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          <div
-            v-for="group in stack"
-            :key="group.category"
-            class="border-border bg-surface rounded-xl border p-5"
-          >
-            <p class="text-caption text-accent mb-3 font-mono tracking-widest uppercase">
-              {{ group.category }}
-            </p>
+      <div class="flex flex-wrap gap-6 underline underline-offset-4">
+        <a
+          href="https://github.com/jens-johnson"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
 
-            <div class="flex flex-wrap gap-2">
-              <span
-                v-for="item in group.items"
-                :key="item"
-                class="bg-bg font-body text-body-sm text-ink-muted rounded-full px-3 py-1"
-              >
-                {{ item }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <a
+          href="https://linkedin.com/in/jens-johnson"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
 
-    <!-- ─── Connect ───────────────────────────────────────────────────────────── -->
-    <section class="border-border bg-surface border-t">
-      <div class="mx-auto max-w-6xl px-6 py-20">
-        <div class="grid gap-8 md:grid-cols-[200px_1fr] md:items-center">
-          <p class="text-caption text-ink-subtle font-mono tracking-widest uppercase">Connect</p>
-
-          <div class="flex flex-wrap items-center gap-4">
-            <a
-              href="https://github.com/jens-johnson"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="border-border font-body text-body-sm text-ink-muted hover:border-ink hover:text-ink inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-medium transition-colors"
-            >
-              <Icon
-                name="lucide:github"
-                size="15"
-              />
-              GitHub
-            </a>
-
-            <a
-              href="https://linkedin.com/in/jens-johnson"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="border-border font-body text-body-sm text-ink-muted hover:border-ink hover:text-ink inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-medium transition-colors"
-            >
-              <Icon
-                name="lucide:linkedin"
-                size="15"
-              />
-              LinkedIn
-            </a>
-
-            <a
-              href="mailto:jens@jens-johnson.com"
-              class="bg-accent font-body text-body-sm inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold text-stone-50 transition-opacity hover:opacity-90"
-            >
-              <Icon
-                name="lucide:mail"
-                size="15"
-              />
-              Say hello
-            </a>
-          </div>
-        </div>
+        <a href="mailto:jens@jens-johnson.com">Say hello</a>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
+.writing-head .identity {
+  font-size: clamp(2rem, 10vw, 4.3rem);
+  min-height: 2em;
+  align-content: center;
+  line-height: 1;
+}
 
-  50% {
-    opacity: 0;
-  }
+section {
+  border-top: 1px solid var(--color-border);
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-bottom: 2rem;
 }
 </style>
