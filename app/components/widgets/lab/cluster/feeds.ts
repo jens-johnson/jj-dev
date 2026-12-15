@@ -1,0 +1,95 @@
+/**
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ *
+ *                                 ██        ██                     ▄▄
+ *                                 ▀▀        ▀▀                     ██
+ *                               ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
+ *                                 ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
+ *                                 ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
+ *                                 ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
+ *                                 ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
+ *                              ████▀     ████▀
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ * █████████████████████████████████████ #components/widgets/lab/cluster/feeds.ts ██████████████████████████████████████
+ *
+ * Lab network and public telemetry presentation.
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ */
+
+import { activity, freshness } from './utils';
+
+/** Keep the server's freshness limits even if a refresh stalls. */
+export function useLabServer(enabled: boolean): {
+  sample: ComputedRef<{ state: ReturnType<typeof freshness> } & ReturnType<typeof activity>>;
+  tiles: ComputedRef<Record<string, string | number> | null>;
+} {
+  const feed = useJenscraftMetrics(enabled);
+  const elapsed = ref(0);
+  let received = Date.now();
+  watch(feed.data, () => {
+    received = Date.now();
+    elapsed.value = 0;
+  });
+  onMounted(() => {
+    if (!enabled) {
+      return;
+    }
+    const clock = setInterval(() => {
+      elapsed.value = Math.floor((Date.now() - received) / 1000);
+    }, 1000);
+    onScopeDispose(() => clearInterval(clock));
+  });
+  const sample = computed(() => {
+    const view = feed.data.value;
+    const count = view?.players?.online;
+    const valid = activity('live', count).players;
+    const available =
+      valid !== null ||
+      [view?.tps, view?.mspt, view?.uptimeSec, view?.world?.exploredPct, view?.mobs?.defeated].some(
+        (v) => typeof v === 'number' && Number.isFinite(v),
+      );
+    const state = freshness(
+      feed.status.value,
+      view?.state,
+      typeof view?.ageSec !== 'number' ? null : view.ageSec + elapsed.value,
+      available,
+    );
+    return { state, ...activity(state, valid) };
+  });
+  const tiles = computed(() => {
+    if (sample.value.state !== 'live') {
+      return null;
+    }
+    const values = { ...feed.live.value };
+    if (sample.value.players === null) {
+      delete values.players;
+    }
+    return values;
+  });
+  return { sample, tiles };
+}
+
+/** Reuse Substrate's ticking sample age and keep the status label separate from inventory status. */
+export function useLabHost(): ReturnType<typeof useSubstrateMetrics> & {
+  phase: ComputedRef<ReturnType<typeof freshness>>;
+} {
+  const feed = useSubstrateMetrics();
+  const phase = computed(() =>
+    freshness(
+      feed.status.value,
+      feed.state.value,
+      feed.ageSec.value,
+      Number.isFinite(feed.data.value?.node?.cpuPct) && Number.isFinite(feed.data.value?.node?.mem?.usedPct),
+    ),
+  );
+  const state = computed(() => (phase.value === 'loading' ? ('offline' as const) : phase.value));
+  const health = computed(() => (state.value === 'live' ? feed.health.value : state.value));
+  return {
+    ...feed,
+    state,
+    health,
+    phase,
+  };
+}

@@ -1,0 +1,90 @@
+/**
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ *
+ *                                 ██        ██                     ▄▄
+ *                                 ▀▀        ▀▀                     ██
+ *                               ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
+ *                                 ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
+ *                                 ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
+ *                                 ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
+ *                                 ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
+ *                              ████▀     ████▀
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ * ██████████████████████████████████████ #components/widgets/lab/cluster/lab.css ██████████████████████████████████████
+ *
+ * Lab network and public telemetry presentation.
+ *
+ * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+ */
+
+.lab,
+main:has(.lab) + footer {
+  --color-bg: var(--color-mycelium-bg);
+  --color-surface: var(--color-mycelium-surface);
+  --color-border: var(--color-mycelium-border);
+  --color-ink: var(--color-mycelium-ink);
+  --color-ink-muted: var(--color-mycelium-ink-muted);
+  --color-ink-subtle: var(--color-mycelium-ink-muted);
+  --color-accent: var(--color-mycelium-accent);
+  --color-accent-secondary: var(--color-mycelium-accent);
+  --font-display: var(--font-heading);
+  --font-body: var(--font-heading);
+
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+main:has(.lab) + footer p a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.lab {
+  font: 1.125rem/1.55 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+
+.lab h1 {
+  font: 500 clamp(2.75rem, 6vw, 5.9rem)/1.04 var(--font-heading);
+  letter-spacing: -0.05em;
+}
+
+.lab h1 em {
+  color: var(--color-accent);
+}
+
+.lab h2,
+.lab h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.lab h1::after {
+  content: '';
+  display: block;
+  width: min(18rem, 65%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  margin-top: 1.25rem;
+  box-shadow: 0 0 18px var(--color-mycelium-glow);
+}
+
+.lab .rounded-2xl {
+  border-radius: 1.5rem;
+  background-color: var(--color-surface);
+}
+
+.lab :focus-visible {
+  outline: 3px solid var(--color-mycelium-focus);
+  outline-offset: 3px;
+}
+
+.lab [data-state='stale'] {
+  color: var(--color-terra-600);
+}
+
+.lab [data-state='live'] {
+  color: var(--color-accent);
+}

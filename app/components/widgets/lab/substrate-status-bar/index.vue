@@ -20,7 +20,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
-import type { IStateVisual, IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
+import type { IStateVisual } from '~/composables/use-substrate-metrics';
 import type { ISubstrateMetricsNode } from '~/types/substrate-metrics';
 
 /* ─── COMPOSABLES ────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -31,8 +32,7 @@ import type { ISubstrateMetricsNode } from '~/types/substrate-metrics';
  * @internal
  * @constant
  */
-const { data, state, health, internet, reportingCount, updatedLabel }: IUseSubstrateMetricsReturn =
-  useSubstrateMetrics();
+const { phase, data, state, health, internet, reportingCount, updatedLabel } = useLabHost();
 
 /* ─── COMPUTED ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -58,6 +58,9 @@ const vis: ComputedRef<IStateVisual> = computed((): IStateVisual => METRIC_HEALT
  * @constant
  */
 const reportingLabel: ComputedRef<string> = computed((): string => {
+  if (phase.value !== 'live') {
+    return '';
+  }
   const count: number = reportingCount.value;
   return count === 1 ? '1 node reporting' : `${count} nodes reporting`;
 });
@@ -80,7 +83,9 @@ const reportingLabel: ComputedRef<string> = computed((): string => {
         />
       </span>
 
-      <span class="font-display text-body text-ink leading-none font-bold">{{ vis.label }}</span>
+      <span class="font-display text-body text-ink leading-none font-bold">{{
+        phase === 'loading' ? 'Loading' : phase === 'live' ? 'Live · ' + vis.label : vis.label
+      }}</span>
     </span>
 
     <span class="text-caption text-ink-subtle font-mono tracking-wide">{{ reportingLabel }}</span>

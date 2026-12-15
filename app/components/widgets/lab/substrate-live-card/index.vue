@@ -19,7 +19,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
-import type { IStateVisual, IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
+import type { IStateVisual } from '~/composables/use-substrate-metrics';
 import type { ISubstrateMetricsNode, ISubstrateMetricsView } from '~/types/substrate-metrics';
 
 import type { ITile } from './types';
@@ -31,7 +32,7 @@ import type { ITile } from './types';
  * @internal
  * @constant
  */
-const { data, state, cpuSeries, memSeries, updatedLabel }: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { phase, data, state, cpuSeries, memSeries, updatedLabel } = useLabHost();
 
 /* ─── STATE ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -109,7 +110,7 @@ const stats: ComputedRef<ITile[]> = computed((): ITile[] => {
     },
     {
       label: 'Services',
-      value: liveGuests ? String(liveGuests.running) : '0',
+      value: liveGuests ? String(liveGuests.running) : '—',
       sub: liveGuests ? `of ${liveGuests.vms + liveGuests.cts}` : '',
     },
   ];
@@ -136,7 +137,7 @@ const stats: ComputedRef<ITile[]> = computed((): ITile[] => {
         <span
           class="text-caption font-mono tracking-widest uppercase"
           :class="vis.text"
-          >{{ vis.label }}</span
+          >{{ phase === 'loading' ? 'Loading' : vis.label }}</span
         >
 
         <span class="text-caption text-ink-subtle font-mono">Proxmox node</span>
@@ -211,7 +212,11 @@ const stats: ComputedRef<ITile[]> = computed((): ITile[] => {
       v-else
       class="font-body text-body-sm text-ink-subtle"
     >
-      The node is quiet. Last-known stats will show here when it checks back in.
+      {{
+        phase === 'loading'
+          ? 'Loading telemetry…'
+          : 'The node is quiet. Last-known stats will show here when it checks back in.'
+      }}
     </p>
   </div>
 </template>

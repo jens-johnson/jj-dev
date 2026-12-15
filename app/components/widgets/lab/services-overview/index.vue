@@ -100,7 +100,7 @@ const { services }: IServicesOverviewProps = defineProps<IServicesOverviewProps>
                 :class="serviceStatusOf(svc.status).dot"
               />
 
-              <span :class="serviceStatusOf(svc.status).text">{{ serviceStatusOf(svc.status).label }}</span>
+              <span :class="serviceStatusOf(svc.status).text">Inventory · {{ serviceStatusOf(svc.status).label }}</span>
             </span>
           </div>
 

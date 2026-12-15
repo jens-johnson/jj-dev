@@ -20,9 +20,11 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import '~/components/widgets/lab/cluster/lab.css';
+
 import type { SubstrateCollectionItem } from '@nuxt/content';
 
-import type { IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
 import type { ISubstrateDevice } from '~/types/substrate';
 import type { ISubstrateInternet } from '~/types/substrate-metrics';
 
@@ -139,11 +141,7 @@ const connLabel = (kind?: string): string => CONN_LABEL[kind ?? 'network'] ?? 'L
  * @internal
  * @constant
  */
-const {
-  data: liveData,
-  state: liveState,
-  updatedLabel: liveUpdated,
-}: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { data: liveData, state: liveState, updatedLabel: liveUpdated } = useLabHost();
 
 /**
  * The live internet-edge metrics; populated only for the WAN node while the feed is online, null otherwise
@@ -163,7 +161,7 @@ useSeoMeta({
 <template>
   <div
     v-if="device"
-    class="bg-bg min-h-screen"
+    class="lab min-h-screen"
   >
     <div class="mx-auto max-w-3xl px-6 pt-20 pb-24 md:pt-28">
       <!-- Back -->
@@ -221,7 +219,7 @@ useSeoMeta({
             :class="statusOf(device.status).dot"
           />
 
-          <span :class="statusOf(device.status).text">{{ statusOf(device.status).label }}</span>
+          <span :class="statusOf(device.status).text">Inventory · {{ statusOf(device.status).label }}</span>
         </span>
       </header>
 
@@ -313,7 +311,7 @@ useSeoMeta({
               <span class="bg-accent-secondary relative inline-flex size-2 rounded-full" />
             </span>
 
-            <span class="text-caption text-accent-secondary font-mono tracking-widest uppercase">Live</span>
+            <span class="text-caption text-accent-secondary font-mono tracking-widest uppercase">{{ liveState }}</span>
 
             <span class="text-caption text-ink-subtle font-mono">internet edge</span>
           </span>

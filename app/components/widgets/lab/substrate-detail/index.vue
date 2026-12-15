@@ -46,7 +46,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
-import type { IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
 import type { ISubstrateDevice } from '~/types/substrate';
 import type { ISubstrateInternet, ISubstrateMetricsNode } from '~/types/substrate-metrics';
 
@@ -70,11 +71,7 @@ const props = defineProps<ISubstrateDetailProps>();
  * @internal
  * @constant
  */
-const {
-  data: liveData,
-  state: liveState,
-  updatedLabel: liveUpdated,
-}: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { data: liveData, state: liveState, updatedLabel: liveUpdated } = useLabHost();
 
 /* ─── COMPUTED ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -213,7 +210,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
             :class="statusOf(device.status).dot"
           />
 
-          <span :class="statusOf(device.status).text">{{ statusOf(device.status).label }}</span>
+          <span :class="statusOf(device.status).text">Inventory · {{ statusOf(device.status).label }}</span>
         </span>
       </div>
 
@@ -235,7 +232,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
             class="text-caption text-accent-secondary inline-flex items-center gap-1.5 font-mono tracking-widest uppercase"
           >
             <span class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
-            Live
+            {{ liveState }}
           </span>
 
           <span
@@ -270,7 +267,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
             class="text-caption text-accent-secondary inline-flex items-center gap-1.5 font-mono tracking-widest uppercase"
           >
             <span class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
-            Live
+            {{ liveState }}
           </span>
 
           <span

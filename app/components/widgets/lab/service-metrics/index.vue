@@ -48,7 +48,7 @@ import type { IServiceMetricsProps } from './types';
  * @internal
  * @constant
  */
-const { tiles, live = null, label = 'service' }: IServiceMetricsProps = defineProps<IServiceMetricsProps>();
+const { phase, tiles, live = null, label = 'service' }: IServiceMetricsProps = defineProps<IServiceMetricsProps>();
 
 /* ─── COMPUTED ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -96,9 +96,10 @@ function valueOf(tile: IServiceMetricTile): string | null {
 
         <span
           class="text-caption font-mono tracking-widest uppercase"
+          :data-state="phase"
           :class="isLive ? 'text-accent-secondary' : 'text-ink-subtle'"
         >
-          {{ isLive ? 'Live' : 'Live feed planned' }}
+          {{ phase ?? (isLive ? 'Live' : 'Live feed planned') }}
         </span>
 
         <span class="text-caption text-ink-subtle font-mono">metrics</span>
@@ -129,14 +130,14 @@ function valueOf(tile: IServiceMetricTile): string | null {
           class="font-display text-h5 mt-1 leading-none font-bold"
           :class="valueOf(tile) ? 'text-ink' : 'text-ink-subtle/50'"
         >
-          {{ valueOf(tile) ?? '; ' }}
+          {{ valueOf(tile) ?? '—' }}
         </dd>
       </div>
     </dl>
 
     <!-- Footer note (planned only) -->
     <p
-      v-if="!isLive"
+      v-if="!isLive && !phase"
       class="font-body text-body-sm text-ink-subtle mt-4 leading-relaxed"
     >
       Live telemetry appears here once the {{ label }} metrics publisher reports in.

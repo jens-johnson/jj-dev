@@ -20,7 +20,9 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
-import type { IUseJenscraftMetricsReturn } from '~/composables/use-jenscraft-metrics';
+import '~/components/widgets/lab/cluster/lab.css';
+
+import { useLabServer } from '~/components/widgets/lab/cluster/feeds';
 import type { IServicePlugin } from '~/types/services';
 
 /**
@@ -112,7 +114,7 @@ const descriptionSegments = computed(() => splitDeviceMentions(service.value?.de
  * @internal
  * @constant
  */
-const { live: liveMetrics }: IUseJenscraftMetricsReturn = useJenscraftMetrics(slug.value === 'jenscraft');
+const { sample, tiles: liveMetrics } = useLabServer(slug.value === 'jenscraft');
 
 /* ─── LINKS ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -234,7 +236,7 @@ useSeoMeta({
 <template>
   <div
     v-if="service"
-    class="bg-bg min-h-screen"
+    class="lab min-h-screen"
   >
     <div class="mx-auto max-w-3xl px-6 pt-20 pb-24 md:pt-28">
       <!-- Back -->
@@ -291,7 +293,9 @@ useSeoMeta({
               :class="serviceStatusOf(service.status).dot"
             />
 
-            <span :class="serviceStatusOf(service.status).text">{{ serviceStatusOf(service.status).label }}</span>
+            <span :class="serviceStatusOf(service.status).text"
+              >Inventory · {{ serviceStatusOf(service.status).label }}</span
+            >
           </span>
 
           <!-- Public web map, hoisted up beside the live status (was down in the link row). -->
@@ -437,6 +441,7 @@ useSeoMeta({
         v-if="service.metrics?.length"
         :tiles="service.metrics"
         :live="liveMetrics"
+        :phase="slug === 'jenscraft' ? sample.state : undefined"
         :label="serviceKindLabel(service.kind).toLowerCase()"
         class="mt-8"
       />

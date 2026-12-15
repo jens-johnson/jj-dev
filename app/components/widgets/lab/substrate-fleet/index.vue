@@ -27,7 +27,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
-import type { IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
 import type { ISubstrateDevice } from '~/types/substrate';
 import type { ISubstrateMetricsNode, ISubstrateMetricsView } from '~/types/substrate-metrics';
 
@@ -50,7 +51,7 @@ const props = defineProps<ISubstrateFleetProps>();
  * @internal
  * @constant
  */
-const { data, state, cpuSeries, memSeries, updatedLabel }: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { data, state, cpuSeries, memSeries, updatedLabel } = useLabHost();
 
 /* ─── STATE ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -131,7 +132,7 @@ const liveId: ComputedRef<string | null> = computed(
  * @returns Whether the row shows live telemetry
  */
 const isLive = (device: ISubstrateDevice): boolean =>
-  device.nodeId === liveId.value && state.value !== 'offline' && !!node.value;
+  device.nodeId === liveId.value && state.value === 'live' && !!node.value;
 
 /**
  * A utility method to pick the gauge and sparkline tone; cools to the live accent, warms to terra under pressure
@@ -248,7 +249,7 @@ function tone(pct: number): IFleetTone {
                 :class="statusOf(d.status).dot"
               />
 
-              <span :class="statusOf(d.status).text">{{ statusOf(d.status).label }}</span>
+              <span :class="statusOf(d.status).text">Inventory · {{ statusOf(d.status).label }}</span>
             </span>
 
             <!-- Live telemetry (the reporting host only) -->
