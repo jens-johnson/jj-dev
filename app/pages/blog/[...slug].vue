@@ -20,6 +20,9 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
+import '~/assets/css/writing.css';
+
+import { formatPublicationDate } from '~/utils/writing';
 
 /**
  * The current route; its path keys the content query for this post
@@ -69,35 +72,16 @@ const toc = computed<{ id: string; text: string }[]>(() => {
 });
 
 /* ─── HELPERS ────────────────────────────────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Formats an ISO date string as a long en-US date (i.e. "July 9, 2026") for the post header metadata
- * @internal
- * @function
- * @param iso - The ISO date string to format
- * @returns The formatted date
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
 </script>
 
 <template>
   <article
     v-if="post"
-    class="bg-bg min-h-screen"
+    class="writing min-h-screen"
   >
     <!-- ─── Header ────────────────────────────────────────────────────────────── -->
-    <header class="border-border relative overflow-hidden border-b">
-      <WidgetsBlogEtherealHeader v-if="post.hero === 'ethereal'" />
-
-      <WidgetsBlogHeaderAnimation v-else />
-
-      <div class="relative mx-auto max-w-3xl px-6 pt-20 pb-12 md:pt-28">
+    <header class="writing-head">
+      <div class="writing-wrap">
         <!-- Back link -->
         <NuxtLink
           to="/blog"
@@ -112,7 +96,11 @@ function formatDate(iso: string): string {
 
         <!-- Meta -->
         <div class="mb-6 flex flex-wrap items-center gap-3">
-          <p class="text-caption text-ink-subtle font-mono">{{ formatDate(post.publishedAt) }}</p>
+          <time
+            class="kicker"
+            :datetime="post.publishedAt"
+            >{{ formatPublicationDate(post.publishedAt) }}</time
+          >
 
           <span
             v-if="post.series"
@@ -130,14 +118,22 @@ function formatDate(iso: string): string {
         </div>
 
         <!-- Title -->
-        <h1 class="font-display text-h2 text-ink mb-3 leading-tight font-bold tracking-tight">
-          {{ post.title }}
+        <h1>
+          <template v-if="post.prose === 'poetic' && post.title.split(' ').length > 2">
+            {{ post.title.split(' ').slice(0, 2).join(' ') }} <br />
+
+            <em>{{ post.title.split(' ').slice(2).join(' ') }}</em>
+          </template>
+
+          <template v-else
+            >{{ post.title.split(' ').slice(0, -1).join(' ') }} <em>{{ post.title.split(' ').at(-1) }}</em></template
+          >
         </h1>
 
         <!-- Subtitle -->
         <p
           v-if="post.subtitle"
-          class="font-display text-h5 text-ink-muted mb-6 leading-snug font-medium italic"
+          class="intro mb-5 italic"
         >
           {{ post.subtitle }}
         </p>
@@ -153,7 +149,7 @@ function formatDate(iso: string): string {
             v-for="tag in post.tags"
             :key="tag"
             :to="{ path: '/blog', query: { tag } }"
-            class="bg-surface text-caption text-ink-muted hover:bg-accent rounded-full px-3 py-1 font-mono transition-colors hover:text-stone-50"
+            class="bg-surface text-caption text-ink-muted hover:bg-accent hover:text-bg rounded-full px-3 py-1 font-mono transition-colors"
           >
             {{ tag }}
           </NuxtLink>
@@ -162,13 +158,13 @@ function formatDate(iso: string): string {
     </header>
 
     <!-- ─── Body ──────────────────────────────────────────────────────────────── -->
-    <div class="mx-auto max-w-6xl px-6 py-16">
+    <div class="writing-wrap pb-16">
       <!-- Poetic layout: a single serif column at full content width so prose blends with the full-bleed scenes. -->
       <div
         v-if="post.prose === 'poetic'"
         class="w-full"
       >
-        <article class="prose-jj prose-jj--poetic max-w-none min-w-0">
+        <article class="prose-jj prose-jj--poetic mx-auto max-w-[68ch] min-w-0">
           <ContentRenderer :value="post" />
         </article>
       </div>
@@ -197,7 +193,7 @@ function formatDate(iso: string): string {
                 :key="link.id"
                 class="flex gap-3"
               >
-                <span class="text-caption text-ink-subtle/60 mt-0.5 shrink-0 font-mono leading-snug">
+                <span class="text-caption text-ink-subtle mt-0.5 shrink-0 font-mono leading-snug">
                   {{ String(i + 1).padStart(2, '0') }}
                 </span>
 
@@ -237,14 +233,9 @@ function formatDate(iso: string): string {
 <style scoped>
 /* ─── Prose styling for rendered markdown ────────────────────────────────────────────────────────────────────────── */
 
-/* Custom rather than @tailwindcss/typography to keep our earth-tone tokens and Syne/Plus Jakarta type system intact. */
-
 .prose-jj {
   counter-reset: section;
 }
-
-/* Poetic posts (`prose: poetic`) render at full content width; the body keeps the standard sans-serif prose font so
-   the passages match the scene-video sections and the rest of the site. */
 
 /* ─── Headings ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -253,7 +244,7 @@ function formatDate(iso: string): string {
 .prose-jj :deep(h4) {
   position: relative;
   color: var(--color-ink);
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 6rem;
 }
 
 .prose-jj :deep(h2) {
@@ -339,8 +330,8 @@ function formatDate(iso: string): string {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
   font-family: var(--font-body);
-  font-size: var(--text-body-lg);
-  line-height: 1.7;
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  line-height: 1.75;
   color: var(--color-ink-muted);
 }
 
@@ -371,8 +362,8 @@ function formatDate(iso: string): string {
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
   font-family: var(--font-body);
-  font-size: var(--text-body-lg);
-  line-height: 1.7;
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  line-height: 1.75;
   color: var(--color-ink-muted);
 }
 
@@ -458,7 +449,8 @@ function formatDate(iso: string): string {
   background-color: transparent;
   border: none;
   border-radius: 0;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.6;
@@ -493,6 +485,7 @@ function formatDate(iso: string): string {
 }
 
 .prose-jj :deep(pre code) {
+  white-space: inherit;
   padding: 0;
   background-color: transparent;
   border: none;
@@ -522,6 +515,7 @@ function formatDate(iso: string): string {
   z-index: 1;
 }
 
+.prose-jj :deep(.prose-pre button:focus-visible),
 .prose-jj :deep(.prose-pre:hover button),
 .prose-jj :deep(pre:hover + button),
 .prose-jj :deep(.prose-pre:hover .prose-pre-copy) {

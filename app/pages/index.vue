@@ -19,6 +19,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import { newestFirst } from '~/utils/writing';
+
 useSeoMeta({
   title: 'Jens Johnson · Software Engineer',
   description: 'Software engineer based in San Diego, CA. I build thoughtful products and write about the process.',
@@ -64,7 +66,7 @@ const { data } = await useAsyncData('home-entries', async () => {
         kind: post.tags?.find((tag) => ['essay', 'process'].includes(tag.toLowerCase())) ?? post.tags?.[0],
       })),
       ...picks.map((post) => ({ ...post, kind: 'Picks' })),
-    ],
+    ].sort(newestFirst),
   };
 });
 /** Container for the reveal observer. */

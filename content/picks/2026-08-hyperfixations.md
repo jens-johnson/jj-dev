@@ -1,7 +1,7 @@
 ---
 title: This Month's Hyperfixations
 description: What I've been listening to, snacking on, reading, and more this summer.
-publishedAt: 2026-08-14
+publishedAt: 2026-06-25
 draft: false
 edition: August 2026
 cards:
