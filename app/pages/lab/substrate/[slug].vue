@@ -20,9 +20,11 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import '~/components/widgets/lab/cluster/lab.css';
+
 import type { SubstrateCollectionItem } from '@nuxt/content';
 
-import type { IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
 import type { ISubstrateDevice } from '~/types/substrate';
 import type { ISubstrateInternet } from '~/types/substrate-metrics';
 
@@ -139,11 +141,7 @@ const connLabel = (kind?: string): string => CONN_LABEL[kind ?? 'network'] ?? 'L
  * @internal
  * @constant
  */
-const {
-  data: liveData,
-  state: liveState,
-  updatedLabel: liveUpdated,
-}: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { wanPhase, internet, updatedLabel: liveUpdated } = useLabHost();
 
 /**
  * The live internet-edge metrics; populated only for the WAN node while the feed is online, null otherwise
@@ -151,7 +149,7 @@ const {
  * @constant
  */
 const liveInternet: ComputedRef<ISubstrateInternet | null> = computed((): ISubstrateInternet | null =>
-  device.value?.kind === 'internet' && liveState.value !== 'offline' ? (liveData.value?.internet ?? null) : null,
+  wanPhase.value === 'live' ? internet.value : null,
 );
 
 useSeoMeta({
@@ -163,7 +161,7 @@ useSeoMeta({
 <template>
   <div
     v-if="device"
-    class="bg-bg min-h-screen"
+    class="lab min-h-screen"
   >
     <div class="mx-auto max-w-3xl px-6 pt-20 pb-24 md:pt-28">
       <!-- Back -->
@@ -179,7 +177,7 @@ useSeoMeta({
       </NuxtLink>
 
       <!-- Header -->
-      <header class="flex items-start gap-4">
+      <header class="flex flex-col items-start gap-4 sm:flex-row">
         <span
           class="flex size-14 shrink-0 items-center justify-center rounded-2xl"
           :class="
@@ -221,7 +219,7 @@ useSeoMeta({
             :class="statusOf(device.status).dot"
           />
 
-          <span :class="statusOf(device.status).text">{{ statusOf(device.status).label }}</span>
+          <span :class="statusOf(device.status).text">Inventory · {{ statusOf(device.status).label }}</span>
         </span>
       </header>
 
@@ -300,12 +298,15 @@ useSeoMeta({
 
       <!-- Live internet (WAN only) -->
       <div
-        v-if="liveInternet"
+        v-if="device.kind === 'internet'"
         class="border-border bg-surface mt-8 rounded-2xl border p-5"
       >
         <div class="mb-3 flex items-center justify-between gap-3">
           <span class="inline-flex items-center gap-2">
-            <span class="relative flex size-2">
+            <span
+              v-if="liveInternet"
+              class="relative flex size-2"
+            >
               <span
                 class="bg-accent-secondary absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:hidden"
               />
@@ -313,20 +314,27 @@ useSeoMeta({
               <span class="bg-accent-secondary relative inline-flex size-2 rounded-full" />
             </span>
 
-            <span class="text-caption text-accent-secondary font-mono tracking-widest uppercase">Live</span>
+            <span
+              :data-state="wanPhase"
+              class="text-caption text-ink-muted font-mono tracking-widest uppercase"
+              >{{ wanPhase }}</span
+            >
 
             <span class="text-caption text-ink-subtle font-mono">internet edge</span>
           </span>
 
           <span
-            v-if="liveUpdated"
+            v-if="liveUpdated && liveInternet"
             class="text-caption text-ink-subtle shrink-0 font-mono"
           >
             updated {{ liveUpdated }}
           </span>
         </div>
 
-        <dl class="grid grid-cols-2 gap-3">
+        <dl
+          v-if="liveInternet"
+          class="grid grid-cols-2 gap-3"
+        >
           <div class="border-border bg-bg/40 rounded-xl border px-3 py-2.5">
             <dt class="text-caption text-ink-subtle font-mono tracking-widest uppercase">Reachable</dt>
 

@@ -31,6 +31,7 @@ export interface IServiceMetricsProps {
   tiles: IServiceMetricTile[];
 
   /* Live values keyed by tile `key`; null until the metrics publisher reports in */
+  phase?: string;
   live?: Record<string, string | number> | null;
 
   /* The short noun for the empty-state copy, e.g. "server" */

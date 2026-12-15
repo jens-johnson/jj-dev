@@ -20,6 +20,7 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import { accountForCache } from '~/composables/use-substrate-metrics/utils';
 import type {
   ISubstrateInternet,
   ISubstrateMetricsNode,
@@ -49,6 +50,10 @@ export function useSubstrateMetrics(): IUseSubstrateMetricsReturn {
   const { data, refresh, status } = useFetch<ISubstrateMetricsView>('/api/substrate/metrics', {
     key: 'substrate-metrics',
     server: false,
+    cache: 'no-store',
+    onResponse({ response }) {
+      accountForCache(response);
+    },
   });
 
   /* ─── State ────────────────────────────────────────────────────────────────────────────────────────────────────── */

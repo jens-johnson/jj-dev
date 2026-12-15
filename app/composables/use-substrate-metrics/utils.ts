@@ -47,3 +47,12 @@ defineSymbol(formatUptime, {
   name: 'Format Uptime',
   description: 'Formats a duration in seconds into a compact human uptime label.',
 });
+
+/** Apply CDN residence time once, when ofetch parses a new response. */
+export function accountForCache(response: { headers: Headers; _data?: { ageSec: number | null } }): void {
+  const body = response._data;
+  const age = response.headers.get('age')?.trim();
+  if (typeof body?.ageSec === 'number' && age && /^\d+$/.test(age) && Number.isSafeInteger(Number(age))) {
+    body.ageSec += Number(age);
+  }
+}

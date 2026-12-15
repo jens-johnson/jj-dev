@@ -20,6 +20,7 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import { accountForCache } from '~/composables/use-substrate-metrics/utils';
 import type { IJenscraftMetricsView, TJenscraftMetricsState } from '~/types/jenscraft-metrics';
 
 import type { IUseJenscraftMetricsReturn } from './types';
@@ -39,6 +40,10 @@ export function useJenscraftMetrics(enabled: boolean = true): IUseJenscraftMetri
   const { data, refresh, status } = useFetch<IJenscraftMetricsView>('/api/services/jenscraft/metrics', {
     key: 'jenscraft-metrics',
     server: false,
+    cache: 'no-store',
+    onResponse({ response }) {
+      accountForCache(response);
+    },
     immediate: enabled,
   });
 
