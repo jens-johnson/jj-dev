@@ -78,6 +78,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
+    "@iconify-json/lucide": "^1.2.166",
     "@jens-johnson/style-guide": "github:jens-johnson/jens-johnson#v0.9.2",
     "@nuxt/content": "^3.17.0",
     "@nuxt/devtools": "^3.4.4",

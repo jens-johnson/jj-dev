@@ -353,6 +353,10 @@ export default defineNuxtConfig({
   icon: {
     /* Bundle icons server-side for SSR compatibility */
     serverBundle: 'auto',
+    /* These controls mount after hydration and need icons even when the icon API is unavailable. */
+    clientBundle: {
+      icons: ['lucide:sun', 'lucide:sunset', 'lucide:moon', 'lucide:menu', 'lucide:x'],
+    },
   },
 
   /* ─── ESLint ───────────────────────────────────────────────────────────────────────────────────────────────────── */

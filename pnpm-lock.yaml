@@ -48,6 +48,9 @@ importers:
       '@commitlint/cli':
         specifier: ^21.2.1
         version: 21.2.1(@types/node@25.9.3)(conventional-commits-parser@7.1.0)(typescript@6.0.3)
+      '@iconify-json/lucide':
+        specifier: ^1.2.166
+        version: 1.2.166
       '@jens-johnson/style-guide':
         specifier: github:jens-johnson/jens-johnson#v0.9.2
         version: https://codeload.github.com/jens-johnson/jens-johnson/tar.gz/bc38f4687b5101868fcef45b63c1ba6d5e81aa84(@typescript-eslint/utils@8.63.0(eslint@10.5.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.5.0(jiti@2.7.0))(postcss-html@1.8.1)(prettier@3.8.4)(stylelint@17.13.0(typescript@6.0.3))(typescript@6.0.3)
@@ -1167,6 +1170,9 @@ packages:
 
   '@iconify-json/carbon@1.2.23':
     resolution: {integrity: sha512-7apXetbRmEiWDXIQyikFJZyq7pCVBKHYRzmeLdtT7wWoHYdWHwnFcBAzpuLoSh+ZEAfXZapSWEe8iuS6dUqf+Q==}
+
+  '@iconify-json/lucide@1.2.166':
+    resolution: {integrity: sha512-PTGV6/FqmU+9aNHZJpsSnoNqFgOa65B3q2M4zdjWMyoVKi0FhxPev268OeK2jpWDLYM2cfdxIEsAVBYRDIt6Qg==}
 
   '@iconify/collections@1.0.691':
     resolution: {integrity: sha512-n6dqyILpgspOZ0vCgfAKlh2vKaCNxKHMCZlQnZZoi5cygpPlNBHbxlJ4MKTzVRMXAa7aTKV2M8ZiEjIX3B++rw==}
@@ -9279,6 +9285,10 @@ snapshots:
   '@humanwhocodes/retry@0.4.3': {}
 
   '@iconify-json/carbon@1.2.23':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/lucide@1.2.166':
     dependencies:
       '@iconify/types': 2.0.0
 

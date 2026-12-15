@@ -55,7 +55,7 @@ main:has(.writing) + footer p a {
 .writing-head {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip visible;
   padding-block: clamp(3rem, 6vw, 5rem) 3rem;
 }
 
