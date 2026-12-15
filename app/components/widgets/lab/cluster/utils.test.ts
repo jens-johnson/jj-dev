@@ -20,7 +20,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { activity, freshness, sampleAge } from './utils';
+import { accountForCache } from '../../../../composables/use-substrate-metrics/utils';
+import { activity, freshness } from './utils';
 
 describe('public Lab telemetry', () => {
   it('distinguishes an initial request from an error or missing sample', () => {
@@ -38,17 +39,36 @@ describe('public Lab telemetry', () => {
     expect(freshness('success', 'live', 601, true)).toBe('offline');
     expect(freshness('success', 'offline', 1, true)).toBe('offline');
   });
-  it('includes time in shared cache when expiring both feeds', () => {
-    const stamp = '2026-06-25T00:00:00Z';
-    const now = Date.parse(stamp) + 97000;
-    const age = sampleAge(87, stamp, now);
-    expect(age).toBe(97);
-    const state = freshness('success', 'live', age, true);
-    expect(state).toBe('stale');
-    expect(activity(state, 4)).toEqual({ players: null, seconds: 5 });
-    expect(sampleAge(112, stamp, now)).toBe(112);
-    expect(sampleAge(0, null, now)).toBeNull();
-    expect(sampleAge(0, 'invalid', now)).toBeNull();
+  it.each([-20, 0, 20])('ignores publisher clock offset %i on both feeds', (offset) => {
+    for (const sample of [{ players: { online: 4 } }, { node: { cpuPct: 31 } }]) {
+      for (const ageSec of [12, 87]) {
+        const body = {
+          ...sample,
+          ageSec,
+          ts: new Date(Date.now() - (ageSec - offset) * 1000).toISOString(),
+        };
+        accountForCache({ headers: new Headers({ age: '10' }), _data: body });
+        expect(body.ageSec).toBe(ageSec + 10);
+        const state = freshness('success', 'live', body.ageSec, true);
+        expect(state).toBe(ageSec === 87 ? 'stale' : 'live');
+        if (ageSec === 87) {
+          expect(activity(state, 4).seconds).toBe(5);
+        }
+      }
+    }
+  });
+  it('preserves missing samples and ignores missing or malformed cache ages', () => {
+    for (const age of [null, '', 'NaN', '3s', '-2', '1.5', '10']) {
+      const headers = new Headers();
+      if (age !== null) {
+        headers.set('age', age);
+      }
+      for (const ageSec of [null, 4]) {
+        const body = { ageSec };
+        accountForCache({ headers, _data: body });
+        expect(body.ageSec).toBe(ageSec === 4 && age === '10' ? 14 : ageSec);
+      }
+    }
   });
   it('only speeds up with a current count and preserves zero', () => {
     expect(activity('live', 0).players).toBe(0);

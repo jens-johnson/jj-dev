@@ -18,7 +18,7 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
-import { activity, freshness, sampleAge } from './utils';
+import { activity, freshness } from './utils';
 
 /** Keep the server's freshness limits even if a refresh stalls. */
 export function useLabServer(enabled: boolean): {
@@ -53,7 +53,7 @@ export function useLabServer(enabled: boolean): {
     const state = freshness(
       feed.status.value,
       view?.state,
-      sampleAge(typeof view?.ageSec !== 'number' ? null : view.ageSec + elapsed.value, view?.ts),
+      typeof view?.ageSec !== 'number' ? null : view.ageSec + elapsed.value,
       available,
     );
     return { state, ...activity(state, valid) };
@@ -77,16 +77,9 @@ export function useLabHost(): ReturnType<typeof useSubstrateMetrics> & {
   phase: ComputedRef<ReturnType<typeof freshness>>;
 } {
   const feed = useSubstrateMetrics();
-  const ageSec = computed(() => sampleAge(feed.ageSec.value, feed.data.value?.ts));
+  const { ageSec } = feed;
   const wanPhase = computed(() =>
     freshness(feed.status.value, feed.state.value, ageSec.value, typeof feed.internet.value?.reachable === 'boolean'),
-  );
-  const updatedLabel = computed(() =>
-    ageSec.value === null
-      ? null
-      : ageSec.value === feed.ageSec.value
-        ? feed.updatedLabel.value
-        : `${ageSec.value}s ago`,
   );
   const phase = computed(() =>
     freshness(
@@ -100,8 +93,7 @@ export function useLabHost(): ReturnType<typeof useSubstrateMetrics> & {
   const health = computed(() => (state.value === 'live' ? feed.health.value : state.value));
   return {
     ...feed,
-    ageSec,
-    updatedLabel,
+
     wanPhase,
     state,
     health,

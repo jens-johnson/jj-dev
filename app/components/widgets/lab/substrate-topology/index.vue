@@ -288,10 +288,9 @@ function toggle(id: string): void {
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <div class="topology">
     <div
-      class="substrate-stage relative w-full min-w-[760px]"
-      style="aspect-ratio: 1000 / 620"
+      class="substrate-stage relative w-full"
       @mouseleave="hoveredId = null"
     >
       <!-- Dotted infrastructure backdrop -->
@@ -380,6 +379,17 @@ function toggle(id: string): void {
             </span>
           </span>
 
+          <span
+            v-if="d.connections?.length"
+            class="connections text-ink-muted text-caption font-mono"
+          >
+            <span
+              v-for="connection in d.connections"
+              :key="connection.to"
+              >→ {{ devices.find((item) => item.nodeId === connection.to)?.title ?? connection.to }}</span
+            >
+          </span>
+
           <!-- Status dot (pings while online) -->
           <span class="absolute top-1.5 right-1.5 flex size-2">
             <span
@@ -400,6 +410,54 @@ function toggle(id: string): void {
 </template>
 
 <style scoped>
+.topology {
+  overflow-x: auto;
+}
+
+.substrate-stage {
+  aspect-ratio: 1000 / 620;
+  min-width: 760px;
+}
+
+.connections {
+  display: none;
+}
+
+@media (width < 900px) {
+  .substrate-stage {
+    display: grid;
+    gap: 0.75rem;
+    aspect-ratio: auto;
+    min-width: 0;
+    padding: 0.3rem;
+  }
+
+  .substrate-stage > svg {
+    display: none;
+  }
+
+  .substrate-stage > button {
+    position: static;
+    translate: none;
+    opacity: 1;
+  }
+
+  .substrate-stage > button > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .substrate-stage > button .truncate {
+    white-space: normal;
+  }
+
+  .connections {
+    display: grid;
+    width: 100%;
+    padding-left: 2.625rem;
+  }
+}
+
 .substrate-grid {
   background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
   background-size: 24px 24px;
