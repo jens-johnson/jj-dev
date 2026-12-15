@@ -49,3 +49,15 @@ export function activity(state: string, online: unknown): { players: number | nu
     state === 'live' && typeof online === 'number' && Number.isSafeInteger(online) && online >= 0 ? online : null;
   return { players, seconds: players === null ? 5 : Math.max(1.5, 6 / (1 + players * 0.22)) };
 }
+
+/** Account for shared-cache residence without making a server-reported age younger. */
+export function sampleAge(age: number | null, stamp: string | null | undefined, now = Date.now()): number | null {
+  if (age === null || !Number.isFinite(age) || age < 0 || !stamp) {
+    return null;
+  }
+  const sinceSample = (now - Date.parse(stamp)) / 1000;
+  if (!Number.isFinite(sinceSample) || sinceSample < 0) {
+    return null;
+  }
+  return Math.max(age, Math.floor(sinceSample));
+}

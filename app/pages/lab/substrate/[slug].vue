@@ -141,7 +141,7 @@ const connLabel = (kind?: string): string => CONN_LABEL[kind ?? 'network'] ?? 'L
  * @internal
  * @constant
  */
-const { data: liveData, state: liveState, updatedLabel: liveUpdated } = useLabHost();
+const { wanPhase, internet, updatedLabel: liveUpdated } = useLabHost();
 
 /**
  * The live internet-edge metrics; populated only for the WAN node while the feed is online, null otherwise
@@ -149,7 +149,7 @@ const { data: liveData, state: liveState, updatedLabel: liveUpdated } = useLabHo
  * @constant
  */
 const liveInternet: ComputedRef<ISubstrateInternet | null> = computed((): ISubstrateInternet | null =>
-  device.value?.kind === 'internet' && liveState.value !== 'offline' ? (liveData.value?.internet ?? null) : null,
+  wanPhase.value === 'live' ? internet.value : null,
 );
 
 useSeoMeta({
@@ -298,12 +298,15 @@ useSeoMeta({
 
       <!-- Live internet (WAN only) -->
       <div
-        v-if="liveInternet"
+        v-if="device.kind === 'internet'"
         class="border-border bg-surface mt-8 rounded-2xl border p-5"
       >
         <div class="mb-3 flex items-center justify-between gap-3">
           <span class="inline-flex items-center gap-2">
-            <span class="relative flex size-2">
+            <span
+              v-if="liveInternet"
+              class="relative flex size-2"
+            >
               <span
                 class="bg-accent-secondary absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:hidden"
               />
@@ -311,20 +314,27 @@ useSeoMeta({
               <span class="bg-accent-secondary relative inline-flex size-2 rounded-full" />
             </span>
 
-            <span class="text-caption text-accent-secondary font-mono tracking-widest uppercase">{{ liveState }}</span>
+            <span
+              :data-state="wanPhase"
+              class="text-caption text-ink-muted font-mono tracking-widest uppercase"
+              >{{ wanPhase }}</span
+            >
 
             <span class="text-caption text-ink-subtle font-mono">internet edge</span>
           </span>
 
           <span
-            v-if="liveUpdated"
+            v-if="liveUpdated && liveInternet"
             class="text-caption text-ink-subtle shrink-0 font-mono"
           >
             updated {{ liveUpdated }}
           </span>
         </div>
 
-        <dl class="grid grid-cols-2 gap-3">
+        <dl
+          v-if="liveInternet"
+          class="grid grid-cols-2 gap-3"
+        >
           <div class="border-border bg-bg/40 rounded-xl border px-3 py-2.5">
             <dt class="text-caption text-ink-subtle font-mono tracking-widest uppercase">Reachable</dt>
 

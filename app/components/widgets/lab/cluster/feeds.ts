@@ -18,7 +18,7 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
-import { activity, freshness } from './utils';
+import { activity, freshness, sampleAge } from './utils';
 
 /** Keep the server's freshness limits even if a refresh stalls. */
 export function useLabServer(enabled: boolean): {
@@ -53,7 +53,7 @@ export function useLabServer(enabled: boolean): {
     const state = freshness(
       feed.status.value,
       view?.state,
-      typeof view?.ageSec !== 'number' ? null : view.ageSec + elapsed.value,
+      sampleAge(typeof view?.ageSec !== 'number' ? null : view.ageSec + elapsed.value, view?.ts),
       available,
     );
     return { state, ...activity(state, valid) };
@@ -73,14 +73,26 @@ export function useLabServer(enabled: boolean): {
 
 /** Reuse Substrate's ticking sample age and keep the status label separate from inventory status. */
 export function useLabHost(): ReturnType<typeof useSubstrateMetrics> & {
+  wanPhase: ComputedRef<ReturnType<typeof freshness>>;
   phase: ComputedRef<ReturnType<typeof freshness>>;
 } {
   const feed = useSubstrateMetrics();
+  const ageSec = computed(() => sampleAge(feed.ageSec.value, feed.data.value?.ts));
+  const wanPhase = computed(() =>
+    freshness(feed.status.value, feed.state.value, ageSec.value, typeof feed.internet.value?.reachable === 'boolean'),
+  );
+  const updatedLabel = computed(() =>
+    ageSec.value === null
+      ? null
+      : ageSec.value === feed.ageSec.value
+        ? feed.updatedLabel.value
+        : `${ageSec.value}s ago`,
+  );
   const phase = computed(() =>
     freshness(
       feed.status.value,
       feed.state.value,
-      feed.ageSec.value,
+      ageSec.value,
       Number.isFinite(feed.data.value?.node?.cpuPct) && Number.isFinite(feed.data.value?.node?.mem?.usedPct),
     ),
   );
@@ -88,6 +100,9 @@ export function useLabHost(): ReturnType<typeof useSubstrateMetrics> & {
   const health = computed(() => (state.value === 'live' ? feed.health.value : state.value));
   return {
     ...feed,
+    ageSec,
+    updatedLabel,
+    wanPhase,
     state,
     health,
     phase,

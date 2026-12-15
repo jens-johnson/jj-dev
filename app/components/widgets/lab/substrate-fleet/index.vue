@@ -162,15 +162,17 @@ function tone(pct: number): IFleetTone {
         <div
           v-for="s in summary"
           :key="s.label"
-          class="flex flex-col gap-1 px-5 py-4"
+          class="flex flex-col gap-1 px-2 py-4 sm:px-5"
         >
-          <dt class="text-caption text-ink-subtle font-mono tracking-widest uppercase">{{ s.label }}</dt>
+          <dt class="text-caption text-ink-subtle font-mono tracking-normal uppercase sm:tracking-widest">
+            {{ s.label }}
+          </dt>
 
           <dd class="font-display text-h4 text-ink leading-none font-bold">{{ s.value }}</dd>
         </div>
       </dl>
 
-      <span class="text-ink-subtle flex shrink-0 items-center gap-1.5 px-5">
+      <span class="text-ink-subtle flex shrink-0 items-center gap-1.5 px-2 sm:px-5">
         <span class="text-caption hidden font-mono tracking-widest uppercase sm:inline">
           {{ open ? 'Hide' : 'Telemetry' }}
         </span>

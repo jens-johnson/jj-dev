@@ -20,7 +20,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { activity, freshness } from './utils';
+import { activity, freshness, sampleAge } from './utils';
 
 describe('public Lab telemetry', () => {
   it('distinguishes an initial request from an error or missing sample', () => {
@@ -37,6 +37,18 @@ describe('public Lab telemetry', () => {
     expect(freshness('success', 'stale', 600, true)).toBe('stale');
     expect(freshness('success', 'live', 601, true)).toBe('offline');
     expect(freshness('success', 'offline', 1, true)).toBe('offline');
+  });
+  it('includes time in shared cache when expiring both feeds', () => {
+    const stamp = '2026-06-25T00:00:00Z';
+    const now = Date.parse(stamp) + 97000;
+    const age = sampleAge(87, stamp, now);
+    expect(age).toBe(97);
+    const state = freshness('success', 'live', age, true);
+    expect(state).toBe('stale');
+    expect(activity(state, 4)).toEqual({ players: null, seconds: 5 });
+    expect(sampleAge(112, stamp, now)).toBe(112);
+    expect(sampleAge(0, null, now)).toBeNull();
+    expect(sampleAge(0, 'invalid', now)).toBeNull();
   });
   it('only speeds up with a current count and preserves zero', () => {
     expect(activity('live', 0).players).toBe(0);
