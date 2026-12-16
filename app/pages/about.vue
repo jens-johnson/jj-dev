@@ -593,6 +593,12 @@ watch(playing, (active, _, onCleanup) => {
   z-index: 1;
 }
 
+/* Explicitly cancel transitions already in flight on pause or reduced motion. */
+.album:not(.playing) .print,
+.album:not(.playing) img {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .playing .print {
     transition: opacity 1.2s ease-in-out;
