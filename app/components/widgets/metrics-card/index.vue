@@ -97,17 +97,17 @@ function barHeight(miles: number): string {
 </script>
 
 <template>
-  <div class="flex h-full flex-col gap-5">
+  <div class="text-ink-muted border-border flex flex-col gap-5 border-t pt-5">
     <!-- Loading skeleton -->
     <template v-if="status === 'pending'">
       <div class="flex flex-1 flex-col gap-4">
         <div class="bg-border h-4 w-24 rounded" />
 
-        <div class="bg-border h-16 rounded" />
+        <div class="bg-border h-9 rounded" />
 
         <div class="bg-border h-4 w-24 rounded" />
 
-        <div class="bg-border h-12 rounded" />
+        <div class="bg-border h-9 rounded" />
       </div>
     </template>
 
@@ -115,7 +115,7 @@ function barHeight(miles: number): string {
     <template v-else-if="status === 'error' || !data">
       <div class="flex flex-1 flex-col items-start justify-between">
         <div>
-          <p class="font-display text-h5 text-ink-subtle font-bold">Offline</p>
+          <p class="font-mono text-sm">Offline</p>
 
           <p class="text-caption text-ink-subtle font-mono">Metrics unavailable</p>
         </div>
@@ -133,7 +133,7 @@ function barHeight(miles: number): string {
           </div>
 
           <p class="text-caption text-ink-subtle font-mono">
-            <span class="text-ink font-semibold">{{ data.github.totalContributions }}</span> contributions
+            <span class="text-sm">{{ data.github.totalContributions }}</span> contributions
           </p>
         </div>
 
@@ -147,8 +147,8 @@ function barHeight(miles: number): string {
             <div
               v-for="(count, i) in weeklyContributions"
               :key="i"
-              class="flex-1 rounded-sm transition-all duration-300"
-              :class="count > 0 ? 'bg-accent/80' : 'bg-border'"
+              class="flex-1 rounded-sm"
+              :class="count > 0 ? 'bg-ink-muted/65' : 'bg-border'"
               :style="{ height: ghBarHeight(count) }"
               :title="`${count} contribution${count !== 1 ? 's' : ''}`"
             />
@@ -167,11 +167,10 @@ function barHeight(miles: number): string {
       <div class="flex flex-1 flex-col justify-between">
         <!-- Header -->
         <div class="mb-3 flex items-center gap-1.5">
-          <!-- Strava's brand color -->
           <svg
             class="size-[13px]"
             viewBox="0 0 24 24"
-            fill="#FC4C02"
+            fill="currentColor"
             aria-hidden="true"
           >
             <path
@@ -185,7 +184,7 @@ function barHeight(miles: number): string {
         <!-- Stats row -->
         <div class="mb-4 flex flex-wrap gap-3">
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">{{ data.strava.ytdMiles }}</p>
+            <p class="font-mono text-base leading-none">{{ data.strava.ytdMiles }}</p>
 
             <p class="text-caption text-ink-subtle mt-1 font-mono">miles</p>
           </div>
@@ -193,7 +192,7 @@ function barHeight(miles: number): string {
           <div class="bg-border w-px" />
 
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">{{ data.strava.ytdRuns }}</p>
+            <p class="font-mono text-base leading-none">{{ data.strava.ytdRuns }}</p>
 
             <p class="text-caption text-ink-subtle mt-1 font-mono">runs</p>
           </div>
@@ -201,7 +200,7 @@ function barHeight(miles: number): string {
           <div class="bg-border w-px" />
 
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">
+            <p class="font-mono text-base leading-none">
               {{ data.strava.ytdElevationFt.toLocaleString() }}
             </p>
 
@@ -217,8 +216,8 @@ function barHeight(miles: number): string {
             <div
               v-for="(miles, i) in data.strava.weeklyMiles"
               :key="i"
-              class="flex-1 rounded-sm transition-all duration-300"
-              :class="miles > 0 ? 'bg-[#FC4C02]/70' : 'bg-border'"
+              class="flex-1 rounded-sm"
+              :class="miles > 0 ? 'bg-ink-muted/65' : 'bg-border'"
               :style="{ height: barHeight(miles) }"
               :title="`${miles} mi`"
             />

@@ -304,7 +304,7 @@ watch(playing, (active, _, onCleanup) => {
   typeTimer.value = setTimeout(typeStep, 900);
   const carousel = setInterval(() => {
     heroBgIdx.value = (heroBgIdx.value + 1) % heroBgImages.length;
-  }, 5500);
+  }, 6000);
 
   onCleanup(() => {
     if (typeTimer.value) {
@@ -359,26 +359,24 @@ watch(playing, (active, _, onCleanup) => {
           </p>
         </div>
 
-        <figure>
-          <div class="bg-surface relative aspect-square rounded-2xl">
+        <div
+          class="album"
+          :class="{ playing }"
+        >
+          <figure
+            v-for="(photo, index) in heroBgImages"
+            :key="photo.src"
+            class="print"
+            :aria-hidden="index !== heroBgIdx"
+          >
             <img
-              v-for="(photo, index) in heroBgImages"
-              :key="photo.src"
               :src="photo.src"
               :alt="photo.alt"
-              :aria-hidden="index !== heroBgIdx"
-              :class="[
-                index === heroBgIdx ? 'opacity-100' : 'opacity-0',
-                { 'transition-opacity duration-700': playing },
-              ]"
-              class="absolute inset-0 size-full rounded-2xl object-contain"
             />
-          </div>
 
-          <figcaption class="mt-3 font-mono text-xs">
-            <span>{{ heroBgImages[heroBgIdx]?.alt }}</span>
-          </figcaption>
-        </figure>
+            <figcaption>{{ photo.alt }}</figcaption>
+          </figure>
+        </div>
       </div>
     </header>
 
@@ -435,7 +433,7 @@ watch(playing, (active, _, onCleanup) => {
             “Technology is best when grounded in natural principles and designed in service of the people that use it.”
           </blockquote>
 
-          <div class="bg-surface rounded-2xl p-5"><WidgetsMetricsCard /></div>
+          <WidgetsMetricsCard />
         </div>
       </div>
     </section>
@@ -523,6 +521,99 @@ watch(playing, (active, _, onCleanup) => {
 </template>
 
 <style scoped>
+.album {
+  --paper: #fbf6e6;
+  --tape: #adba8eaa;
+
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+[data-theme='sunset'] .album {
+  --paper: #ecd5b4;
+  --tape: #d5a465aa;
+}
+
+[data-theme='night'] .album {
+  --paper: #c5bea7;
+  --tape: #839268bb;
+}
+
+.print {
+  grid-area: 1 / 1;
+  position: relative;
+  width: max-content;
+  padding: 2.4cqw;
+  background: var(--paper);
+  color: #313727;
+  box-shadow:
+    0 2px 4px #10190d26,
+    0 12px 24px -9px #10190d55;
+  transform: rotate(-1.6deg);
+  opacity: 0;
+}
+
+.print:nth-child(even) {
+  transform: rotate(1.4deg);
+}
+
+.print::before {
+  content: '';
+  position: absolute;
+  top: -2.5cqw;
+  left: 33%;
+  width: 34%;
+  height: 5.5cqw;
+  background: var(--tape);
+  transform: rotate(-5deg);
+  clip-path: polygon(1% 0, 100% 0, 99% 36%, 100% 70%, 99% 100%, 0 100%, 1% 58%, 0 24%);
+}
+
+.print img {
+  max-width: 88cqw;
+  max-height: 78cqw;
+  width: auto;
+  height: auto;
+}
+
+.print figcaption {
+  width: 0;
+  min-width: 100%;
+  margin-top: 2cqw;
+  text-align: center;
+  font: 0.75rem/1.35 var(--font-mono);
+}
+
+.print[aria-hidden='false'] {
+  opacity: 1;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing .print {
+    transition: opacity 1.2s ease-in-out;
+  }
+
+  /* Fade the old print intact before resetting its emulsion. */
+  .playing .print[aria-hidden='true'] img {
+    opacity: 0.25;
+    filter: saturate(0) contrast(0.4);
+    transition:
+      opacity 0s 1.2s,
+      filter 0s 1.2s;
+  }
+
+  .playing .print[aria-hidden='false'] img {
+    transition:
+      opacity 1.6s ease-in-out,
+      filter 1.6s ease-in;
+  }
+}
+
 .writing-head .identity {
   font-size: clamp(2rem, 10vw, 4.3rem);
   min-height: 2em;
