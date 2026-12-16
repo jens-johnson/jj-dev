@@ -275,21 +275,13 @@ const heroBgImages: { src: string; alt: string }[] = [
  */
 const heroBgIdx: Ref<number> = ref(0);
 
-/** One control governs both animations. Start still until the browser reports its preference. */
-const paused = ref(false);
-/**
- * Start still until the browser reports its motion preference.
- */
-const reduced = ref(true);
-/**
- * Motion requires both system and visitor consent.
- */
-const playing = computed(() => !paused.value && !reduced.value);
+/** Start still until the browser reports its motion preference. */
+const playing = ref(false);
 
 onMounted(() => {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const syncMotion = (): void => {
-    reduced.value = media.matches;
+    playing.value = !media.matches;
   };
   syncMotion();
   media.addEventListener('change', syncMotion);
@@ -322,19 +314,7 @@ watch(playing, (active, _, onCleanup) => {
     <header class="writing-head">
       <div class="writing-wrap grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div>
-          <div class="flex min-h-11 items-center gap-6">
-            <p class="kicker">About me</p>
-
-            <button
-              v-if="!reduced"
-              type="button"
-              class="border-border min-h-11 rounded-full border px-4 font-mono text-xs hover:underline"
-              :aria-label="paused ? 'Resume text and photos' : 'Pause text and photos'"
-              @click="paused = !paused"
-            >
-              {{ paused ? 'Resume' : 'Pause' }}
-            </button>
-          </div>
+          <p class="kicker">About me</p>
 
           <h1 class="identity my-5">
             <span class="sr-only">{{ TYPEWRITER_WORDS.join(', ') }}</span>
@@ -582,7 +562,7 @@ watch(playing, (active, _, onCleanup) => {
   z-index: 1;
 }
 
-/* Explicitly cancel transitions already in flight on pause or reduced motion. */
+/* Explicitly cancel transitions already in flight when reduced motion is enabled. */
 .album:not(.playing) .print,
 .album:not(.playing) img {
   transition: none;
