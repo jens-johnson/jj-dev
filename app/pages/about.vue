@@ -373,8 +373,6 @@ watch(playing, (active, _, onCleanup) => {
               :src="photo.src"
               :alt="photo.alt"
             />
-
-            <figcaption>{{ photo.alt }}</figcaption>
           </figure>
         </div>
       </div>
@@ -549,7 +547,6 @@ watch(playing, (active, _, onCleanup) => {
   width: max-content;
   padding: 2.4cqw;
   background: var(--paper);
-  color: #313727;
   box-shadow:
     0 2px 4px #10190d26,
     0 12px 24px -9px #10190d55;
@@ -578,14 +575,6 @@ watch(playing, (active, _, onCleanup) => {
   max-height: 78cqw;
   width: auto;
   height: auto;
-}
-
-.print figcaption {
-  width: 0;
-  min-width: 100%;
-  margin-top: 2cqw;
-  text-align: center;
-  font: 0.75rem/1.35 var(--font-mono);
 }
 
 .print[aria-hidden='false'] {
