@@ -132,7 +132,7 @@ const expandedIndex: Ref<number> = ref(0);
             class="text-caption flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-mono transition-colors"
             :class="
               i === expandedIndex
-                ? 'bg-accent text-stone-50'
+                ? 'bg-accent text-bg'
                 : 'bg-bg text-ink-subtle group-hover:bg-accent/15 group-hover:text-accent'
             "
           >
