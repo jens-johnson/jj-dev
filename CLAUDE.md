@@ -142,7 +142,7 @@ Types: `feat` `fix` `refactor` `style` `docs` `test` `chore` `ci` `perf`
 Scopes: see `commitlint.config.js` for the full enum.
 
 Subject must be **lowercase**; no PascalCase/camelCase words (rewrite to plain
-English: "theme composable" not "useTheme", "hero component" not "HeroParallax").
+English: "theme composable" not "useTheme", "home component" not "HomeMycelium").
 
 ---
 
@@ -159,29 +159,21 @@ block (`@internal` + `@constant`), enforced by the SFC-scoped `jsdoc/require-jsd
 
 ```
 components/
-├── brand/          # identity: logo-mark, wordmark
+├── brand/          # identity: logo-mark
 ├── containment/    # surfaces: card (as/pad props)
-├── data/           # display: status-badge
+├── data/           # display: category-tag, spark-line
 ├── feedback/       # indicators: scroll-progress
 ├── layout/         # shell: app-nav, app-footer
-├── primitives/     # base behaviors: base-hero, base-parallax
-└── widgets/        # page sections (compose primitives)
-    └── home/       # home-specific: hero-parallax, horizontal-journey
+└── widgets/        # page sections
+    └── home/       # home-specific: mycelium
 ```
 
 Auto-import names follow full directory path:
 
 - `brand/logo-mark/index.vue` → `<BrandLogoMark>`
 - `layout/app-nav/index.vue` → `<LayoutAppNav>`
-- `primitives/base-hero/index.vue` → `<PrimitivesBaseHero>`
-- `primitives/base-parallax/index.vue` → `<PrimitivesBaseParallax>`
-- `widgets/home/hero-parallax/index.vue` → `<WidgetsHomeHeroParallax>`
-- `widgets/home/horizontal-journey/index.vue` → `<WidgetsHomeHorizontalJourney>`
-
-**Primitive composition pattern:**
-`PrimitivesBaseParallax` is a scoped-slot component; wrap it around
-`PrimitivesBaseHero` and destructure `{ layerStyle, markStyle, scrollY }`
-from the slot to drive per-layer transforms without duplicating tracking logic.
+- `data/spark-line/index.vue` → `<DataSparkLine>`
+- `widgets/home/mycelium/index.vue` → `<WidgetsHomeMycelium>`
 
 ---
 

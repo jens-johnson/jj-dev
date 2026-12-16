@@ -13,9 +13,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  * █████████████████████████████████████████████ #app/router.options.ts ████████████████████████████████████████████████
  *
- * Vue Router scroll behavior override. Forces scroll-to-top on every new route navigation so links from deep within
- * the tall horizontal-journey home page don't leave the next page scrolled past its content. Preserves saved scroll
- * positions on back/forward navigation so the user returns to where they were.
+ * Vue Router scroll behavior override. New pages start at the top unless the URL targets an anchor.
+ * Back and forward navigation restore saved scroll positions.
  *
  * ─── SEE ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
  *
@@ -35,9 +34,7 @@ type TScrollBehavior = NonNullable<RouterConfig['scrollBehavior']>;
 
 /**
  * Resolves the scroll position for a navigation: restores the saved position on back/forward, eases to an anchor
- * target with a sticky-nav offset, and otherwise scrolls to the top once the incoming page has finished mounting (so
- * the target is not clamped against the previous page's height; the home page's horizontal-journey component creates a
- * 400vh wrapper, and navigating away from deep within it would otherwise leave the next page scrolled past its content)
+ * target with a sticky-nav offset, and otherwise scrolls to the top once the incoming page has finished mounting
  * @internal
  * @function
  * @param to - The target route being navigated to
