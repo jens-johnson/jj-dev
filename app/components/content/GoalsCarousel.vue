@@ -180,10 +180,10 @@ function onScroll(): void {
       >
         <!-- Decorative number watermark (giant, behind content) -->
         <span
-          class="font-display text-accent pointer-events-none absolute -right-2 -bottom-6 text-[7rem] leading-none font-bold opacity-[0.05] select-none"
+          class="font-display text-accent pointer-events-none absolute -right-2 -bottom-6 text-[7rem] leading-none font-bold opacity-[0.05] select-none before:content-[attr(data-number)]"
           aria-hidden="true"
-          >{{ goal.num }}</span
-        >
+          :data-number="goal.num"
+        />
 
         <!-- Visual illustration -->
         <div class="relative z-10 mb-5">
