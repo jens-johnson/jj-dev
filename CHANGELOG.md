@@ -1,5 +1,72 @@
 # Changelog
 
+## [0.5.0](https://github.com/jens-johnson/jj-dev/compare/jj-dev-v0.4.0...jj-dev-v0.5.0) (2026-12-17)
+
+
+### ✨ Features
+
+* **blog:** add "a habit of nothing" essay with an ethereal animated backdrop ([b248192](https://github.com/jens-johnson/jj-dev/commit/b248192fd70e1fc8c9c528a8a3727acd41cffdb5))
+* **blog:** add bento picks format with first edition ([d02e107](https://github.com/jens-johnson/jj-dev/commit/d02e107b20fc8feaa68ed71aecaa54bbecf57032))
+* **blog:** add scene-video parallax, ethereal header, and poetic reading mode ([7f8e6ce](https://github.com/jens-johnson/jj-dev/commit/7f8e6ce014e7ef1d61f04ed8dc16afaaf10cc08f))
+* **blog:** bento picks format + first edition (JEN-126) ([f006587](https://github.com/jens-johnson/jj-dev/commit/f0065870cd366cc35ad13ed5deb0fc11e603813b))
+* **blog:** bring mycelium styling to writing and picks ([dd08320](https://github.com/jens-johnson/jj-dev/commit/dd083202294f10ee23d0bd63e7688db8d68266d9))
+* **blog:** bring mycelium styling to writing and picks ([8d5280e](https://github.com/jens-johnson/jj-dev/commit/8d5280e03d6a9fbe89834eac5711d93cc19808c4))
+* **blog:** rework picks as a blog format with refined bento cards ([8ee5608](https://github.com/jens-johnson/jj-dev/commit/8ee5608d8c9a8252018c577f4e2c308c73ffea1f))
+* **blog:** rework picks as blog format + refined bento cards (JEN-126) ([a3c6253](https://github.com/jens-johnson/jj-dev/commit/a3c62538489a5b89b34e9ef81890f4aa58a71ede))
+* **blog:** swap NFC card to on-brand illustration (JEN-126) ([c859630](https://github.com/jens-johnson/jj-dev/commit/c85963040c3dfef5f9951dd039592e29c4093df7))
+* **blog:** swap nfc card to the on-brand nfc illustration ([fe750f4](https://github.com/jens-johnson/jj-dev/commit/fe750f4b7d3b6873cf95ad07459c14e8bf7fbb5b))
+* **design:** add mycelium theme and navigation foundation ([a13bdb3](https://github.com/jens-johnson/jj-dev/commit/a13bdb337e540066477d0760426159921e7c0831))
+* **design:** add mycelium theme and navigation foundation ([96bdb1d](https://github.com/jens-johnson/jj-dev/commit/96bdb1d1351d55d9d13971b3a99a49ba806cdc4f))
+* **design:** extend the home network and refresh navigation ([388ad87](https://github.com/jens-johnson/jj-dev/commit/388ad87bd1c111ffff157275741e7efd7351062b))
+* **lab:** connect the Mycelium network to public telemetry ([d9f359f](https://github.com/jens-johnson/jj-dev/commit/d9f359f8986d515869f6a4cc9c74cbca63d40ae3))
+* **lab:** render the mycelium network with public telemetry ([3b95c72](https://github.com/jens-johnson/jj-dev/commit/3b95c723cb71d36c25d83887faa6034b4bbeb4d3))
+* **pages:** bring mycelium to about and projects ([e07024e](https://github.com/jens-johnson/jj-dev/commit/e07024eca3c87deb0d0a1d6643e03a1515e35afb))
+* **pages:** bring the mycelium network to home ([a62b9b4](https://github.com/jens-johnson/jj-dev/commit/a62b9b4d302a3518f826956f39f65690905d1f38))
+* **pages:** bring the mycelium network to home ([5ffbd9d](https://github.com/jens-johnson/jj-dev/commit/5ffbd9ddd887a6b82398f6aa67dceb9292b6abea))
+* **pages:** develop taped prints and soften activity charts ([1e1c0b1](https://github.com/jens-johnson/jj-dev/commit/1e1c0b187b82981bbfa0d3758d5d98ef899e0b57))
+* **pages:** restyle about and add a shared motion control ([259f9cb](https://github.com/jens-johnson/jj-dev/commit/259f9cbc9198e77b95cc213fdafde6e5a63b5878))
+* **projects:** list published projects with their links and stack ([81d459e](https://github.com/jens-johnson/jj-dev/commit/81d459ef1aea08ef3bf7eedabb9eb48dc2fb7d47))
+
+
+### 🐛 Bug Fixes
+
+* **auth:** bind google sign-in and add security headers ([c943cf3](https://github.com/jens-johnson/jj-dev/commit/c943cf375a100417aa0c7467727d8d2537d35620))
+* **auth:** bind google sign-in and add security headers ([0336974](https://github.com/jens-johnson/jj-dev/commit/03369748fac1886e15af43f47077f41bed829669))
+* **auth:** preserve google sign-in during dependency update ([d723140](https://github.com/jens-johnson/jj-dev/commit/d7231409bf569f8e5e8242de9741f03dce511776))
+* **auth:** preserve pending google sign-in state ([e173558](https://github.com/jens-johnson/jj-dev/commit/e173558f248a28124251a7b9dd85f01c2fa006ca))
+* **blog:** align goals carousel with the article gutter ([7d47b34](https://github.com/jens-johnson/jj-dev/commit/7d47b343aef5dcaf2259089b0c37888aac42b358))
+* **blog:** bundle navigation icons and let header glows fade ([0903c70](https://github.com/jens-johnson/jj-dev/commit/0903c702d75a287957c494e795d761c0be5c10f0))
+* **blog:** correct essay typos and widen poetic body to full content width ([8e01f75](https://github.com/jens-johnson/jj-dev/commit/8e01f750ac30926a46a8921d0487067efcc08a27))
+* **components:** keep navigation usable before hydration ([a66ccf5](https://github.com/jens-johnson/jj-dev/commit/a66ccf5fe11436689fa9f1c0663765ceeb028802))
+* **components:** respect motion preferences and improve text contrast ([e11c5cd](https://github.com/jens-johnson/jj-dev/commit/e11c5cd812d1fb2e683b5f9973acc659d798b27b))
+* **components:** respect motion preferences and improve text contrast ([f73c380](https://github.com/jens-johnson/jj-dev/commit/f73c3800e646526e79930071d5e5f7723510ab1c))
+* **components:** restore goal illustrations and match the home footer ([4817847](https://github.com/jens-johnson/jj-dev/commit/48178477988073f48a5d42b99c0181e79c3598c4))
+* **components:** restore goal illustrations and match the home footer ([20c7eb6](https://github.com/jens-johnson/jj-dev/commit/20c7eb6a4b8f53c305988d423ca4b6061219b67e))
+* **lab:** expire cached metrics and clarify mobile telemetry ([9e3e82e](https://github.com/jens-johnson/jj-dev/commit/9e3e82ed72805b117fbec2aa728084d3499e36ee))
+* **lab:** let device titles use the full mobile width ([622032b](https://github.com/jens-johnson/jj-dev/commit/622032b8ec4eb63dd2ee5168a121bbc141cbad23))
+* **lab:** use http cache age and fit topology on mobile ([e543231](https://github.com/jens-johnson/jj-dev/commit/e543231e653c822cd97ce044710b9a6fe9577a78))
+* **pages:** remove the about pause control ([06a3038](https://github.com/jens-johnson/jj-dev/commit/06a3038702e1509f3dbce2ac4cfeb9a19babb780))
+* **pages:** remove visible print captions and retain photo alt text ([5278040](https://github.com/jens-johnson/jj-dev/commit/52780409476fe5b1b8985f44f38619634949e52b))
+* **pages:** stop print transitions immediately on pause ([75ce29e](https://github.com/jens-johnson/jj-dev/commit/75ce29e8eef2e1f04e55db155e68403518af5ea5))
+
+
+### 💅 Styles
+
+* **blog:** set scene-video passages in the sans-serif body font ([159c52c](https://github.com/jens-johnson/jj-dev/commit/159c52c8805286ae199f9775d8d01657a70c2858))
+
+
+### 👷 CI
+
+* **deps:** bump actions/setup-node from 6 to 7 ([7a8f8fd](https://github.com/jens-johnson/jj-dev/commit/7a8f8fd580a1f7a3391c675df2c9637d6b0abea9))
+
+
+### 🔧 Chores
+
+* **components:** remove unused pre-redesign components ([4a7a070](https://github.com/jens-johnson/jj-dev/commit/4a7a070e39f6f3c832a1f36250f1eaaea108b5c1))
+* **components:** remove unused pre-redesign components ([294f7b7](https://github.com/jens-johnson/jj-dev/commit/294f7b7e4332cae078d92eacf7b4a487bc2600e5))
+* **deps:** update production framework dependencies ([761668d](https://github.com/jens-johnson/jj-dev/commit/761668d6eb40c80094b5a918d0109c79399bde8f))
+* **deps:** update production framework dependencies ([a739a6c](https://github.com/jens-johnson/jj-dev/commit/a739a6c12fbaf6f3e02cf7b3ffb6bfdbfa8268c4))
+
 ## [0.4.0](https://github.com/jens-johnson/jj-dev/compare/jj-dev-v0.3.0...jj-dev-v0.4.0) (2026-07-14)
 
 
