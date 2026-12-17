@@ -231,6 +231,38 @@ function start(event: PointerEvent): void {
       @webglcontextlost="ready = false"
     />
   </div>
+
+  <div
+    v-if="ready"
+    class="bg-surface relative mt-3 flex items-center gap-2 rounded-full font-mono text-xs"
+  >
+    <button
+      type="button"
+      aria-label="Rotate tie left"
+      class="size-11 rounded-full text-xl"
+      @click="angle -= Math.PI / 6"
+    >
+      ↶
+    </button>
+
+    <span>Drag to turn</span>
+
+    <button
+      type="button"
+      aria-label="Rotate tie right"
+      class="size-11 rounded-full text-xl"
+      @click="angle += Math.PI / 6"
+    >
+      ↷
+    </button>
+  </div>
+
+  <p
+    v-else
+    class="bg-surface relative mt-3 rounded-full px-3 py-2 font-mono text-xs"
+  >
+    Static fabric sample
+  </p>
 </template>
 <style scoped>
 .flat {

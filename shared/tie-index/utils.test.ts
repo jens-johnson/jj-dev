@@ -20,7 +20,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { compare, shuffle } from './utils';
+import { compare, shuffle, verdict } from './utils';
 
 const a = {
   season: '41',
@@ -67,4 +67,13 @@ describe('Tie Index', () => {
     expect(compare(left, left, 7)[0]?.p).toBe(1);
     expect(shuffle([1, 2, 3, 4], 7)).toEqual([4, 2, 3, 1]);
   });
+});
+
+it('uses a strict threshold for the five comparisons', () => {
+  expect([null, 0.009, 0.01, 1].map(verdict)).toEqual([
+    'Too few games',
+    'Possible signal',
+    'Probably silk',
+    'Probably silk',
+  ]);
 });

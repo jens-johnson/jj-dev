@@ -28,6 +28,8 @@ export default defineEventHandler(async (event) => {
   if (
     import.meta.dev &&
     !process.env.VERCEL &&
+    process.env.npm_lifecycle_event === 'dev:ties' &&
+    process.env.JJ_TIE_LOOPBACK === 'yes' &&
     ['localhost', '127.0.0.1', '[::1]'].includes(getRequestURL(event).hostname)
   ) {
     setResponseHeader(event, 'Cache-Control', 'no-store');

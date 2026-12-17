@@ -50,6 +50,15 @@ function check(ok, date) {
   }
 }
 
+/** Require an ISO date that survives a calendar round trip. */
+function calendarDate(date) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}
+
 await mkdir('.tie-index', { recursive: true });
 const ties = new Map();
 for (const row of parse(await readFile(process.argv[2] ?? '.tie-index/ties.csv', 'utf8'), {
@@ -60,7 +69,7 @@ for (const row of parse(await readFile(process.argv[2] ?? '.tie-index/ties.csv',
 })) {
   const { air_date: date, primary_color: color, secondary_color: second, pattern, confidence, video_id: video } = row;
   check(
-    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    calendarDate(date) &&
       !ties.has(date) &&
       Object.hasOwn(swatches, color) &&
       (!second || Object.hasOwn(swatches, second)) &&
@@ -72,9 +81,15 @@ for (const row of parse(await readFile(process.argv[2] ?? '.tie-index/ties.csv',
   ties.set(date, { color, pattern });
 }
 const categories = new Map();
+const tournaments = new Set();
+const unmatched = new Set(ties.keys());
 for (const season of ['41', '42']) {
   for (const row of await download('seasons/season' + season)) {
     const date = row.air_date;
+    check(calendarDate(date) && typeof row.notes === 'string', date);
+    if (/tournament|second chance|champions wildcard/i.test(row.notes)) {
+      tournaments.add(date);
+    }
     if (!ties.has(date)) {
       continue;
     }
@@ -93,7 +108,7 @@ for (const row of await download('other_data/scoring_season1-42')) {
   if (!['41', '42'].includes(season)) {
     continue;
   }
-  check(date > previousDate && new Date(date).toISOString().startsWith(date), date);
+  check(date > previousDate && calendarDate(date), date);
   previousDate = date;
   const players = ['left', 'middle', 'right'].map((side) => {
     const name = row['name_' + side]?.trim();
@@ -110,12 +125,14 @@ for (const row of await download('other_data/scoring_season1-42')) {
   const [first, second] = players.map((p) => p.double).sort((a, b) => b - a);
   const finals = players.map((p) => p.final);
   const winners = players.filter((p) => p.final === Math.max(...finals) && p.final > 0);
-  const champion = prior === players[0].name && winners.length === 1 ? winners[0] === players[0] : null;
-  prior = winners.length === 1 ? winners[0].name : null;
+  const regular = !tournaments.has(date);
+  const champion = regular && prior === players[0].name && winners.length === 1 ? winners[0] === players[0] : null;
+  prior = regular && winners.length === 1 ? winners[0].name : null;
   if (!ties.has(date)) {
     continue;
   }
   check(categories.has(date), date);
+  unmatched.delete(date);
   const total = (key) => players.reduce((sum, p) => sum + p[key], 0);
   games.push({
     ...ties.get(date),
@@ -128,6 +145,9 @@ for (const row of await download('other_data/scoring_season1-42')) {
     spread: Math.max(...finals) - Math.min(...finals),
     runaway: first > 2 * second,
   });
+}
+if (unmatched.size) {
+  process.stderr.write('No matching game for ' + [...unmatched].join(', ') + '\n');
 }
 if (!games.length) {
   throw new Error('No matching games');

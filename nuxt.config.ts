@@ -50,6 +50,14 @@ const themeBootstrap: string = [
  * @default
  */
 export default defineNuxtConfig({
+  hooks: {
+    /* Check the actual listener before Nitro starts, including CLI host overrides. */
+    listen(server) {
+      const address = server?.address();
+      process.env.JJ_TIE_LOOPBACK =
+        address && typeof address !== 'string' && address.address === '127.0.0.1' ? 'yes' : 'no';
+    },
+  },
   /* Keep local imports out of Vite file serving alongside its default exclusions. */
   vite: {
     server: {

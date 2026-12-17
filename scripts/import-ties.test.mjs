@@ -35,7 +35,12 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.resetModules();
 });
-it('joins only the logged date, using the unlogged prior game for champion identity', async () => {
+it.each([
+  ['', '', true],
+  ['', 'Tournament of Champions final', null],
+  ['Champions Wildcard final', '', null],
+  ['Second Chance competition', '', null],
+])('checks unlogged prior and logged current formats (%s, %s)', async (previous, current, champion) => {
   readFile.mockResolvedValue(log);
   const columns = ['name', 'double', 'final', 'coryat', 'correct', 'wrong'].flatMap((key) =>
     ['left', 'middle', 'right'].map((side) => key + '_' + side),
@@ -49,7 +54,12 @@ it('joins only the logged date, using the unlogged prior game for champion ident
     .join('\n');
   vi.stubGlobal(
     'fetch',
-    async (url) => new Response(url.includes('scoring') ? scores : 'air_date\tround\tcategory\n2025-01-02\t1\tSAMPLE'),
+    async (url) =>
+      new Response(
+        url.includes('scoring')
+          ? scores
+          : `air_date\tround\tcategory\tnotes\n2025-01-01\t1\tSAMPLE\t${previous}\n2025-01-02\t1\tSAMPLE\t${current}`,
+      ),
   );
   await import('./import-ties.mjs');
   expect(JSON.parse(writeFile.mock.calls.at(-1)[1])).toEqual([
@@ -58,7 +68,7 @@ it('joins only the logged date, using the unlogged prior game for champion ident
       color: 'red',
       pattern: 'dot',
       categories: ['SAMPLE'],
-      champion: true,
+      champion,
       coryat: 31,
       spread: 19,
       right: 15,
@@ -70,5 +80,11 @@ it('joins only the logged date, using the unlogged prior game for champion ident
 it('rejects duplicate tie dates without replacing the last snapshot', async () => {
   readFile.mockResolvedValue(log + log.split('\n')[1]);
   await expect(import('./import-ties.mjs')).rejects.toThrow('duplicate');
+  expect(rename).not.toHaveBeenCalled();
+});
+
+it('rejects impossible dates alongside valid rows', async () => {
+  readFile.mockResolvedValue(log + log.split('\n')[1].replace('01-02', '02-29'));
+  await expect(import('./import-ties.mjs')).rejects.toThrow('2025-02-29');
   expect(rename).not.toHaveBeenCalled();
 });

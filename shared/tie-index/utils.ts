@@ -65,12 +65,25 @@ function metrics(rows: IGame[]): { value: number | null; n: number }[] {
   ];
 }
 
+/** Five comparisons share a 0.05 threshold. */
+export function verdict(p: number | null): string {
+  return p === null ? 'Too few games' : p < 0.01 ? 'Possible signal' : 'Probably silk';
+}
+
 /** Two-sided randomization of game membership, keeping group sizes fixed. */
 export function compare(
   selected: IGame[],
   rest: IGame[],
   seed = 42,
-): { value: number | null; n: number; count: number; other: number | null; p: number | null; index: number | null }[] {
+): {
+  value: number | null;
+  n: number;
+  count: number;
+  other: number | null;
+  p: number | null;
+  verdict: string;
+  index: number | null;
+}[] {
   const all = [...selected, ...rest];
   const mean = metrics(all)[0]!.value ?? 0;
   const sd = Math.sqrt(all.reduce((sum, g) => sum + (g.coryat - mean) ** 2, 0) / all.length);
@@ -110,6 +123,7 @@ export function compare(
     count,
     value,
     other,
+    verdict: verdict(valid ? (hits + 1) / (valid + 1) : null),
     p: valid ? (hits + 1) / (valid + 1) : null,
     index: i === 0 && sd && value !== null ? (value - mean) / sd : null,
   }));

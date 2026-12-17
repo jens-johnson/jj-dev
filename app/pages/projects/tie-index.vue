@@ -22,6 +22,10 @@ import type { IGame } from '#shared/tie-index';
 import { compare, shuffle } from '#shared/tie-index';
 
 useSeoMeta({ title: 'Ken Jennings Tie Index · Jens Johnson', robots: 'noindex' });
+/* Keep local SSR observations out of browser caches. */
+if (import.meta.server && import.meta.dev) {
+  useResponseHeader('Cache-Control').value = 'no-store';
+}
 /** Snapshot with an explicit provenance flag. */
 const { data } = await useFetch('/api/tie-index');
 /** Bookmarkable choices. */
@@ -198,8 +202,6 @@ const info = [
             :color="choice('color') || selected[0]?.color || 'navy'"
             :pattern="choice('pattern') || selected[0]?.pattern || 'solid'"
           />
-
-          <p class="text-ink-muted mt-3 font-mono text-xs">Example fabric · drag in 3D</p>
         </div>
 
         <div
@@ -228,7 +230,7 @@ const info = [
 
       <p class="text-ink-muted mb-5">
         Selected games vs. all other games in the season selection. Smaller p-values mean a gap this large was rarer in
-        999 random draws.
+        999 random draws. We use a cutoff of 0.01 because we split 0.05 across five comparisons shown at once.
       </p>
 
       <div class="grid gap-4 md:grid-cols-3">
@@ -237,6 +239,8 @@ const info = [
           :key="i"
           class="bg-surface flex flex-col rounded-2xl p-5"
         >
+          <p class="mb-2 font-mono text-sm font-bold">{{ seed !== null ? 'Shuffled · ' : '' }}{{ stat.verdict }}</p>
+
           <h3 class="font-heading text-2xl">{{ titles[i] }}</h3>
 
           <p class="text-ink-muted mt-1 grow text-sm">{{ info[i] }}</p>
@@ -272,8 +276,9 @@ const info = [
 
       <p class="text-ink-muted mt-6 text-sm">
         For fun only. Correlation doesn’t imply causation. Exploring many filters can turn up chance patterns. In
-        historical games we infer a returning champion when the previous winner matches the left podium. Tournaments can
-        fool this rule. Independent fan project unaffiliated with Jeopardy!
+        historical games we infer a returning champion when the previous winner matches the left podium. Games marked as
+        tournaments and the games immediately after them are excluded from this comparison. Independent fan project
+        unaffiliated with Jeopardy!
       </p>
     </template>
   </div>
@@ -287,10 +292,7 @@ const info = [
   opacity: 0.65;
 }
 
-.stage p {
-  position: relative;
-  background: var(--color-surface);
-  padding: 0.3rem 0.6rem;
-  border-radius: 1rem;
+.text-ink-muted {
+  color: color-mix(in sRGB, var(--color-ink-muted) 75%, var(--color-ink));
 }
 </style>
