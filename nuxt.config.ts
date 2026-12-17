@@ -231,6 +231,7 @@ export default defineNuxtConfig({
     /* The app project also compiles server handlers (the typed $fetch route map imports them), so the server-side
        #utils alias must resolve here too */
     tsConfig: {
+      vueCompilerOptions: { checkUnknownComponents: true },
       compilerOptions: {
         paths: {
           '#utils/*': ['../server/utils/*'],

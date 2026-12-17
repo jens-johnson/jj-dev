@@ -19,7 +19,7 @@
  */
 
 .writing,
-main:has(.writing) + footer {
+main:has(.writing, .home) + footer {
   --color-bg: var(--color-mycelium-bg);
   --color-surface: var(--color-mycelium-surface);
   --color-border: var(--color-mycelium-border);
@@ -34,7 +34,7 @@ main:has(.writing) + footer {
   color: var(--color-ink);
 }
 
-main:has(.writing) + footer p a {
+main:has(.writing, .home) + footer p a {
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
