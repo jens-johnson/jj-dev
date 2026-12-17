@@ -60,3 +60,6 @@ logs
 
 # ─── Deployment ───────────────────────────────────────────────────────────────────────────────────────────────────────
 .vercel
+
+# Private Tie Index inputs and joined games
+.tie-index/
