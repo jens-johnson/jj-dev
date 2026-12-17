@@ -172,112 +172,95 @@ defineProps<{
 </template>
 
 <style scoped>
-/* ─── LAYERS animation: stack assembles on hover ─────────────────────────────────────────────────────────────────── */
-.layer-1,
-.layer-2,
-.layer-3 {
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-:global(.goal-card:hover) .layer-1 {
-  transform: translateY(-1px);
-}
-
-:global(.goal-card:hover) .layer-2 {
-  transform: translateY(-3px);
-}
-
-:global(.goal-card:hover) .layer-3 {
-  transform: translateY(-6px);
-}
-
-/* ─── LEAF animation: vein traces draw in on hover ───────────────────────────────────────────────────────────────── */
-.leaf-shape {
-  stroke-dasharray: 120;
-  stroke-dashoffset: 0;
-  transition: fill 500ms ease;
-}
-
-.leaf-vein,
-.leaf-vein-2,
-.leaf-vein-3 {
-  stroke-dasharray: 40;
-  stroke-dashoffset: 40;
-  transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:global(.goal-card:hover) .leaf-vein {
-  stroke-dashoffset: 0;
-}
-
-:global(.goal-card:hover) .leaf-vein-2 {
-  stroke-dashoffset: 0;
-  transition-delay: 100ms;
-}
-
-:global(.goal-card:hover) .leaf-vein-3 {
-  stroke-dashoffset: 0;
-  transition-delay: 200ms;
-}
-
-:global(.goal-card:hover) .leaf-shape {
-  fill: color-mix(in oklch, var(--color-accent) 14%, transparent);
-}
-
-/* ─── BRANCH animation: nodes pulse + fork extends on hover ──────────────────────────────────────────────────────── */
-.branch-fork {
-  stroke-dasharray: 60;
-  stroke-dashoffset: 60;
-  transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:global(.goal-card:hover) .branch-fork {
-  stroke-dashoffset: 0;
-}
-
-.git-node-1,
-.git-node-2,
-.git-node-3 {
-  transition: r 300ms ease;
-}
-
-:global(.goal-card:hover) .git-node-3 {
-  animation: node-pulse 1.4s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes node-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scale(1.3);
-    opacity: 0.7;
-  }
-}
-
-/* Reduced motion: hold the static composition. */
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* ─── LAYERS animation: stack assembles on hover ─────────────────────────────────────────────────────────────────── */
   .layer-1,
   .layer-2,
-  .layer-3,
-  .leaf-shape,
+  .layer-3 {
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .goal-card:hover .layer-1 {
+    transform: translateY(-1px);
+  }
+
+  .goal-card:hover .layer-2 {
+    transform: translateY(-3px);
+  }
+
+  .goal-card:hover .layer-3 {
+    transform: translateY(-6px);
+  }
+
+  /* ─── LEAF animation: vein traces draw in on hover ───────────────────────────────────────────────────────────────── */
+  .leaf-shape {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 0;
+    transition: fill 500ms ease;
+  }
+
   .leaf-vein,
   .leaf-vein-2,
-  .leaf-vein-3,
-  .branch-fork,
+  .leaf-vein-3 {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .goal-card:hover .leaf-vein {
+    stroke-dashoffset: 0;
+  }
+
+  .goal-card:hover .leaf-vein-2 {
+    stroke-dashoffset: 0;
+    transition-delay: 100ms;
+  }
+
+  .goal-card:hover .leaf-vein-3 {
+    stroke-dashoffset: 0;
+    transition-delay: 200ms;
+  }
+
+  .goal-card:hover .leaf-shape {
+    fill: color-mix(in oklch, var(--color-accent) 14%, transparent);
+  }
+
+  /* ─── BRANCH animation: nodes pulse + fork extends on hover ──────────────────────────────────────────────────────── */
+  .branch-fork {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .goal-card:hover .branch-fork {
+    stroke-dashoffset: 0;
+  }
+
   .git-node-1,
   .git-node-2,
   .git-node-3 {
-    transition: none;
-    animation: none;
-    stroke-dashoffset: 0;
+    transition: r 300ms ease;
+  }
+
+  .goal-card:hover .git-node-3 {
+    animation: node-pulse 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes node-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    50% {
+      transform: scale(1.3);
+      opacity: 0.7;
+    }
   }
 }
 </style>

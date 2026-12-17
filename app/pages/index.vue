@@ -19,6 +19,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import '~/assets/css/writing.css';
+
 import { newestFirst } from '~/utils/writing';
 
 useSeoMeta({
@@ -186,16 +188,6 @@ onBeforeUnmount(() => observer?.disconnect());
   </div>
 </template>
 <style scoped>
-:global(main:has(.home) + footer p) {
-  color: color-mix(in sRGB, var(--color-ink) 75%, var(--color-bg));
-}
-
-:global(main:has(.home) + footer p a) {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-
 p {
   margin: 1em 0;
 }
