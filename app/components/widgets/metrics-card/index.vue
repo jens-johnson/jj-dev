@@ -97,31 +97,25 @@ function barHeight(miles: number): string {
 </script>
 
 <template>
-  <div class="flex h-full flex-col gap-5">
+  <div class="text-ink-muted border-border flex flex-col gap-5 border-t pt-5">
     <!-- Loading skeleton -->
     <template v-if="status === 'pending'">
-      <div class="flex flex-1 animate-pulse flex-col gap-4">
+      <div class="flex flex-1 flex-col gap-4">
         <div class="bg-border h-4 w-24 rounded" />
 
-        <div class="bg-border h-16 rounded" />
+        <div class="bg-border h-9 rounded" />
 
         <div class="bg-border h-4 w-24 rounded" />
 
-        <div class="bg-border h-12 rounded" />
+        <div class="bg-border h-9 rounded" />
       </div>
     </template>
 
     <!-- Error state -->
     <template v-else-if="status === 'error' || !data">
       <div class="flex flex-1 flex-col items-start justify-between">
-        <Icon
-          name="lucide:activity"
-          size="20"
-          class="text-ink-subtle"
-        />
-
         <div>
-          <p class="font-display text-h5 text-ink-subtle font-bold">Offline</p>
+          <p class="font-mono text-sm">Offline</p>
 
           <p class="text-caption text-ink-subtle font-mono">Metrics unavailable</p>
         </div>
@@ -133,25 +127,19 @@ function barHeight(miles: number): string {
       <!-- ── GitHub ─────────────────────────────────────────────────────────── -->
       <div>
         <!-- Header row -->
-        <div class="mb-3 flex items-center justify-between">
+        <div class="mb-3 flex flex-wrap items-center justify-between">
           <div class="flex items-center gap-1.5">
-            <Icon
-              name="lucide:github"
-              size="13"
-              class="text-ink-subtle"
-            />
-
             <p class="text-caption text-ink-subtle font-mono tracking-widest uppercase">GitHub</p>
           </div>
 
           <p class="text-caption text-ink-subtle font-mono">
-            <span class="text-ink font-semibold">{{ data.github.totalContributions }}</span> contributions
+            <span class="text-sm">{{ data.github.totalContributions }}</span> contributions
           </p>
         </div>
 
         <!-- Weekly contributions sparkline -->
         <div>
-          <p class="text-ink-subtle/60 mb-2 font-mono text-[10px] tracking-widest uppercase">
+          <p class="text-ink-subtle mb-2 font-mono text-xs tracking-widest uppercase">
             Weekly contributions · last 16 wks
           </p>
 
@@ -159,14 +147,14 @@ function barHeight(miles: number): string {
             <div
               v-for="(count, i) in weeklyContributions"
               :key="i"
-              class="flex-1 rounded-sm transition-all duration-300"
-              :class="count > 0 ? 'bg-accent/80' : 'bg-border'"
+              class="flex-1 rounded-sm"
+              :class="count > 0 ? 'bg-ink-muted/65' : 'bg-border'"
               :style="{ height: ghBarHeight(count) }"
               :title="`${count} contribution${count !== 1 ? 's' : ''}`"
             />
           </div>
 
-          <p class="text-ink-subtle/50 mt-2 font-mono text-[9px] italic">
+          <p class="text-ink-subtle mt-2 font-mono text-xs italic">
             * Public contributions only; excludes activity in enterprise GitHub organizations.
           </p>
         </div>
@@ -179,11 +167,10 @@ function barHeight(miles: number): string {
       <div class="flex flex-1 flex-col justify-between">
         <!-- Header -->
         <div class="mb-3 flex items-center gap-1.5">
-          <!-- Strava's brand color -->
           <svg
             class="size-[13px]"
             viewBox="0 0 24 24"
-            fill="#FC4C02"
+            fill="currentColor"
             aria-hidden="true"
           >
             <path
@@ -195,9 +182,9 @@ function barHeight(miles: number): string {
         </div>
 
         <!-- Stats row -->
-        <div class="mb-4 flex gap-4">
+        <div class="mb-4 flex flex-wrap gap-3">
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">{{ data.strava.ytdMiles }}</p>
+            <p class="font-mono text-base leading-none">{{ data.strava.ytdMiles }}</p>
 
             <p class="text-caption text-ink-subtle mt-1 font-mono">miles</p>
           </div>
@@ -205,7 +192,7 @@ function barHeight(miles: number): string {
           <div class="bg-border w-px" />
 
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">{{ data.strava.ytdRuns }}</p>
+            <p class="font-mono text-base leading-none">{{ data.strava.ytdRuns }}</p>
 
             <p class="text-caption text-ink-subtle mt-1 font-mono">runs</p>
           </div>
@@ -213,7 +200,7 @@ function barHeight(miles: number): string {
           <div class="bg-border w-px" />
 
           <div>
-            <p class="font-display text-h4 text-ink leading-none font-bold">
+            <p class="font-mono text-base leading-none">
               {{ data.strava.ytdElevationFt.toLocaleString() }}
             </p>
 
@@ -223,16 +210,14 @@ function barHeight(miles: number): string {
 
         <!-- Weekly mileage sparkline -->
         <div>
-          <p class="text-ink-subtle/60 mb-2 font-mono text-[10px] tracking-widest uppercase">
-            Weekly miles · last 16 wks
-          </p>
+          <p class="text-ink-subtle mb-2 font-mono text-xs tracking-widest uppercase">Weekly miles · last 16 wks</p>
 
           <div class="flex items-end gap-[3px]">
             <div
               v-for="(miles, i) in data.strava.weeklyMiles"
               :key="i"
-              class="flex-1 rounded-sm transition-all duration-300"
-              :class="miles > 0 ? 'bg-[#FC4C02]/70' : 'bg-border'"
+              class="flex-1 rounded-sm"
+              :class="miles > 0 ? 'bg-ink-muted/65' : 'bg-border'"
               :style="{ height: barHeight(miles) }"
               :title="`${miles} mi`"
             />

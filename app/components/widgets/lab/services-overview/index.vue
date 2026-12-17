@@ -76,7 +76,7 @@ const { services }: IServicesOverviewProps = defineProps<IServicesOverviewProps>
           class="group border-border bg-surface hover:border-accent/60 flex h-full flex-col rounded-2xl border p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
         >
           <!-- Header: icon + status -->
-          <div class="mb-4 flex items-start justify-between gap-3">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <span
               class="flex size-11 shrink-0 items-center justify-center rounded-xl"
               :class="
@@ -100,7 +100,7 @@ const { services }: IServicesOverviewProps = defineProps<IServicesOverviewProps>
                 :class="serviceStatusOf(svc.status).dot"
               />
 
-              <span :class="serviceStatusOf(svc.status).text">{{ serviceStatusOf(svc.status).label }}</span>
+              <span class="text-ink">Inventory · {{ serviceStatusOf(svc.status).label }}</span>
             </span>
           </div>
 

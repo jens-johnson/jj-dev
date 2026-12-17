@@ -21,6 +21,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import '~/components/widgets/lab/cluster/lab.css';
+
 useSeoMeta({
   title: 'Substrate · Jens Johnson',
   description: 'The layer everything runs on; a living, documented map of my homelab hardware and how it is wired.',
@@ -70,13 +72,6 @@ const services = computed(() => normalizeServices(serviceDocs.value ?? []));
 const route = useRoute();
 
 /**
- * The router; used to swap the `?view=` param without polluting the history stack
- * @internal
- * @constant
- */
-const router = useRouter();
-
-/**
  * The tab definitions for the query-param-driven view switcher
  * @internal
  * @constant
@@ -98,18 +93,6 @@ const activeView: ComputedRef<string> = computed((): string => {
   const key: string = typeof viewQuery === 'string' ? viewQuery : 'overview';
   return TABS.some((tab) => tab.key === key) ? key : 'overview';
 });
-
-/**
- * Activates a tab by writing the `?view=` query param; drops `view` from the URL for the default tab so the
- * canonical link stays clean
- * @internal
- * @function
- * @param key - The tab key to activate
- */
-function setView(key: string): void {
-  // Replace (not push) the query param so tab switches do not pollute the history stack
-  router.replace({ query: { ...route.query, view: key === 'overview' ? undefined : key } });
-}
 
 /* ─── SELECTION ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -183,25 +166,10 @@ const linkLegend = [
   { label: 'Data', cls: 'bg-accent-secondary' },
   { label: 'Power', cls: 'bg-ink-subtle/50' },
 ];
-
-/* ─── ENTRANCE ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Whether the entrance animations have been triggered; flips true shortly after mount
- * @internal
- * @constant
- */
-const revealed = ref(false);
-
-onMounted(() => {
-  setTimeout(() => {
-    revealed.value = true;
-  }, 80);
-});
 </script>
 
 <template>
-  <div class="bg-bg min-h-screen">
+  <div class="lab min-h-screen">
     <div class="mx-auto max-w-6xl px-6 pt-20 pb-24 md:pt-28">
       <!-- ─── Hero ──────────────────────────────────────────────────────────────── -->
       <header class="mb-10">
@@ -218,7 +186,6 @@ onMounted(() => {
 
         <h1
           class="font-display text-ink font-bold tracking-tight transition-all duration-700"
-          :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
           style="font-size: clamp(2.75rem, 7vw, 5rem)"
         >
           Substrate
@@ -226,7 +193,6 @@ onMounted(() => {
 
         <p
           class="font-body text-body-lg text-ink-muted mt-5 max-w-2xl leading-relaxed transition-all delay-100 duration-700"
-          :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
         >
           Welcome to Substrate, an evolving space where I'm dipping my toes into the self-hosted ecosystem, learning
           more about hardware, networking, service provisioning, and more, maybe breaking some CPU pins along the way.
@@ -236,40 +202,33 @@ onMounted(() => {
       </header>
 
       <!-- ─── Aggregate live status bar ─────────────────────────────────────────── -->
-      <WidgetsLabSubstrateStatusBar
-        class="mb-6 transition-all delay-75 duration-700"
-        :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
-      />
+      <WidgetsLabSubstrateStatusBar class="mb-6 transition-all delay-75 duration-700" />
 
       <!-- ─── Fleet (counts + expandable per-device telemetry) ──────────────────── -->
       <WidgetsLabSubstrateFleet
         :devices="list"
         class="transition-all duration-700"
-        :class="revealed ? 'opacity-100' : 'opacity-0'"
       />
 
       <!-- ─── Tabs + panels ─────────────────────────────────────────────────────── -->
-      <div
-        class="mt-8 transition-all delay-150 duration-700"
-        :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'"
-      >
+      <div class="mt-8 transition-all delay-150 duration-700">
         <!-- Tab bar -->
         <div
           class="border-border mb-8 flex gap-1 overflow-x-auto border-b"
           role="tablist"
           aria-label="Substrate views"
         >
-          <button
+          <NuxtLink
             v-for="t in TABS"
             :key="t.key"
-            type="button"
+            replace
             role="tab"
             :aria-selected="activeView === t.key"
             class="text-body-sm relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-2.5 font-semibold transition-colors"
             :class="
               activeView === t.key ? 'border-accent text-ink' : 'text-ink-subtle hover:text-ink border-transparent'
             "
-            @click="setView(t.key)"
+            :to="{ query: { ...route.query, view: t.key === 'overview' ? undefined : t.key } }"
           >
             {{ t.label }}
             <span
@@ -277,7 +236,7 @@ onMounted(() => {
               class="text-ink-subtle font-mono text-[9px] tracking-wider uppercase"
               >soon</span
             >
-          </button>
+          </NuxtLink>
         </div>
 
         <!-- Overview panel -->

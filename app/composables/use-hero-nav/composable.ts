@@ -11,32 +11,18 @@
  *                              ████▀     ████▀
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
- * ██████████████████████████████████████ #components/data/status-badge/types.ts ███████████████████████████████████████
+ * ██████████████████████████████████████ #composables/use-hero-nav/composable.ts ██████████████████████████████████████
  *
- * Type definitions for the status badge component: the props contract and the per-status visual treatment shape.
+ * Shared visibility state for a page with an immersive hero.
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
 /**
- * The props accepted by the status badge; the status value is optional and unknown values fall back to a neutral badge
+ * Tracks whether an immersive page wants its overlay navigation hidden.
  * @public
- * @interface
+ * @returns The shared visibility flag updated by the active hero
  */
-export interface IStatusBadgeProps {
-  /* The content status to render; active | wip | archived, or any raw value for the neutral fallback */
-  status?: string;
-}
-
-/**
- * The visual treatment rendered for a status: the human-readable label and the Tailwind color classes
- * @public
- * @interface
- */
-export interface IStatusBadgeVisual {
-  /* The human-readable label rendered inside the badge */
-  label: string;
-
-  /* The Tailwind background/text color classes applied to the badge */
-  cls: string;
+export function useHeroNav(): Ref<boolean> {
+  return useState<boolean>('nav-hero-in-view', (): boolean => false);
 }

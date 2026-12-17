@@ -19,6 +19,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
+import '~/components/widgets/lab/cluster/lab.css';
+
 import type { UserSessionComposable } from '#auth-utils';
 
 useSeoMeta({
@@ -43,7 +45,7 @@ const isAdmin = computed(() => session.value?.isAdmin === true);
 </script>
 
 <template>
-  <div class="bg-bg min-h-screen">
+  <div class="lab min-h-screen">
     <div class="mx-auto max-w-3xl px-6 pt-20 pb-24 md:pt-28">
       <NuxtLink
         to="/lab"

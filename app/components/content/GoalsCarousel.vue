@@ -23,6 +23,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import GoalsCarouselVisual from './GoalsCarouselVisual.vue';
+
 /* ─── DATA ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -110,7 +112,10 @@ function scrollTo(i: number): void {
   // Smooth-scroll the carousel so the target card snaps into view
   const target: HTMLElement | undefined = scrollContainer.value.children[i] as HTMLElement | undefined;
   if (target) {
-    scrollContainer.value.scrollTo({ left: target.offsetLeft - 16, behavior: 'smooth' });
+    scrollContainer.value.scrollTo({
+      left: target.offsetLeft - 16,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   }
 }
 
@@ -131,7 +136,10 @@ function onScroll(): void {
     <!-- ── Mobile: horizontal snap carousel ────────────────────────────── -->
     <div
       ref="scrollContainer"
-      class="scrollbar-hide -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 md:hidden"
+      role="region"
+      aria-label="Goals"
+      tabindex="0"
+      class="scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:hidden"
       @scroll.passive="onScroll"
     >
       <article
@@ -140,7 +148,7 @@ function onScroll(): void {
         class="goal-card border-border bg-surface w-[85%] shrink-0 snap-center rounded-2xl border p-6"
         :class="{ 'is-active': i === activeIndex }"
       >
-        <ContentGoalsCarouselVisual
+        <GoalsCarouselVisual
           :variant="goal.visual"
           :icon="goal.icon"
         />
@@ -177,14 +185,14 @@ function onScroll(): void {
       >
         <!-- Decorative number watermark (giant, behind content) -->
         <span
-          class="font-display text-accent pointer-events-none absolute -right-2 -bottom-6 text-[7rem] leading-none font-bold opacity-[0.05] select-none"
+          class="font-display text-accent pointer-events-none absolute -right-2 -bottom-6 text-[7rem] leading-none font-bold opacity-[0.05] select-none before:content-[attr(data-number)]"
           aria-hidden="true"
-          >{{ goal.num }}</span
-        >
+          :data-number="goal.num"
+        />
 
         <!-- Visual illustration -->
         <div class="relative z-10 mb-5">
-          <ContentGoalsCarouselVisual
+          <GoalsCarouselVisual
             :variant="goal.visual"
             :icon="goal.icon"
           />
@@ -214,8 +222,13 @@ function onScroll(): void {
     box-shadow 400ms ease;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .goal-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
 .goal-card:hover {
-  transform: translateY(-4px);
   border-color: var(--color-accent);
   box-shadow: 0 12px 32px -16px color-mix(in oklch, var(--color-accent) 30%, transparent);
 }
@@ -225,6 +238,8 @@ function onScroll(): void {
 }
 
 .scrollbar-hide {
+  margin-inline: calc(-1 * var(--writing-gutter, 1.5rem));
+  padding-inline: var(--writing-gutter, 1.5rem);
   scrollbar-width: none;
   -ms-overflow-style: none;
 }

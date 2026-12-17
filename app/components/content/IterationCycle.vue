@@ -21,6 +21,8 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
+import { useMediaQuery, useMounted } from '@vueuse/core';
+
 /* ─── DATA ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -84,24 +86,27 @@ const ROTATE_INTERVAL_MS: number = 2200;
 const activeIndex: Ref<number> = ref(0);
 
 /**
- * The rotation interval handle, cleared on unmount; null before the timer starts
+ * Whether the orbit and step highlights can animate, including live preference changes.
  * @internal
  */
-let timer: ReturnType<typeof setInterval> | null = null;
+const motionAllowed = useMediaQuery('(prefers-reduced-motion: no-preference)');
 
-/* ─── LIFECYCLE ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+/**
+ * Keep the server-rendered dot in place until the client has hydrated.
+ * @internal
+ */
+const mounted = useMounted();
 
-onMounted((): void => {
-  // Advance the highlighted stage on a fixed cadence, wrapping at the end
-  timer = setInterval((): void => {
+watchEffect((onCleanup) => {
+  if (!mounted.value || !motionAllowed.value) {
+    return;
+  }
+
+  const timer = setInterval((): void => {
     activeIndex.value = (activeIndex.value + 1) % steps.length;
   }, ROTATE_INTERVAL_MS);
-});
 
-onUnmounted((): void => {
-  if (timer) {
-    clearInterval(timer);
-  }
+  onCleanup(() => clearInterval(timer));
 });
 </script>
 
@@ -118,7 +123,7 @@ onUnmounted((): void => {
         >
           <span
             class="text-caption flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono transition-colors"
-            :class="i === activeIndex ? 'bg-accent text-stone-50' : 'bg-bg text-ink-subtle'"
+            :class="i === activeIndex ? 'bg-accent text-bg' : 'bg-bg text-ink-subtle'"
           >
             {{ step.num }}
           </span>
@@ -151,12 +156,15 @@ onUnmounted((): void => {
           />
           <!-- Orbit dot -->
           <circle
+            :cx="mounted && motionAllowed ? 0 : 50"
+            :cy="mounted && motionAllowed ? 0 : 2"
             r="3"
             fill="currentColor"
             stroke="none"
             class="orbit-dot"
           >
             <animateMotion
+              v-if="mounted && motionAllowed"
               dur="8.8s"
               repeatCount="indefinite"
             >
@@ -193,14 +201,14 @@ onUnmounted((): void => {
             <div class="mb-3 flex items-center justify-between">
               <span
                 class="text-caption flex h-9 w-9 items-center justify-center rounded-full font-mono font-medium transition-colors"
-                :class="i === activeIndex ? 'bg-accent text-stone-50' : 'bg-bg text-ink-subtle'"
+                :class="i === activeIndex ? 'bg-accent text-bg' : 'bg-bg text-ink-subtle'"
               >
                 {{ step.num }}
               </span>
 
               <span
                 v-if="i === activeIndex"
-                class="bg-accent h-2 w-2 animate-pulse rounded-full"
+                class="bg-accent h-2 w-2 rounded-full motion-safe:animate-pulse"
                 aria-hidden="true"
               />
             </div>

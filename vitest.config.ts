@@ -46,6 +46,8 @@ export default defineConfig({
     },
   },
   test: {
+    /* Let the OAuth integration test supply Nitro's #imports while running the installed helper. */
+    server: { deps: { inline: [/nuxt-auth-utils/] } },
     /* Never pick up test files inside harness git worktrees under .claude/ (they carry no built .nuxt tsconfig) */
     exclude: [...configDefaults.exclude, '**/.claude/**'],
   },

@@ -23,9 +23,35 @@
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
 
-import type { H3Event } from 'h3';
+import type { H3Event, SessionManager } from 'h3';
+import { createError, getRequestHeader, useSession } from 'h3';
 
 import type { UserSessionRequired } from '#auth-utils';
+
+import type { IGoogleOAuthState } from './types';
+
+/**
+ * Opens the short-lived, sealed browser session used to bind Google authorization to the initiating browser
+ * @public
+ * @function
+ * @param event - The incoming request event
+ * @returns The dedicated OAuth session manager
+ */
+export async function useGoogleOAuthSession(event: H3Event): Promise<SessionManager<IGoogleOAuthState>> {
+  const { session } = useRuntimeConfig(event);
+  return useSession<IGoogleOAuthState>(event, {
+    name: import.meta.dev ? 'jj-google-oauth' : '__Host-jj-google-oauth',
+    password: session.password,
+    maxAge: 600,
+    sessionHeader: false,
+    cookie: {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: !import.meta.dev,
+    },
+  });
+}
 
 /**
  * Determines whether an email belongs to the configured admin account. The allow-list is read from the server-only
@@ -56,8 +82,8 @@ export function isAdminEmail(email: string | null | undefined): boolean {
 export async function requireAdmin(event: H3Event): Promise<UserSessionRequired> {
   // Require an authenticated session first; this throws a 401 when the request is anonymous
   const session: UserSessionRequired = await requireUserSession(event);
-  // Reject authenticated sessions that are not on the admin allow-list
-  if (!session.isAdmin) {
+  // Recheck the current allow-list and reject sessions without explicit Google verification.
+  if (session.secure?.googleEmailVerified !== true || !isAdminEmail(session.user.email)) {
     throw createError({
       statusCode: 403,
       statusMessage: 'Forbidden; admin access required',

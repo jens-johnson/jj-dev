@@ -29,6 +29,22 @@
 import { fileURLToPath } from 'node:url';
 
 /**
+ * Applies the saved palette before CSS and hydration. The emitted bytes are hashed in vercel.json.
+ * @internal
+ * @constant
+ */
+const themeBootstrap: string = [
+  'try {',
+  "  const theme = localStorage.getItem('jj-theme');",
+  "  if (theme === 'day' || theme === 'sunset' || theme === 'night') {",
+  '    document.documentElement.dataset.theme = theme;',
+  '  }',
+  '} catch {',
+  '  // Use the default palette when storage is unavailable.',
+  '}',
+].join('\n');
+
+/**
  * This project's Nuxt configuration
  * @public
  * @default
@@ -40,6 +56,14 @@ export default defineNuxtConfig({
    */
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
+      script: [
+        {
+          id: 'jj-theme-bootstrap',
+          innerHTML: themeBootstrap,
+          tagPriority: 'critical',
+        },
+      ],
       link: [
         {
           rel: 'icon',
@@ -207,6 +231,7 @@ export default defineNuxtConfig({
     /* The app project also compiles server handlers (the typed $fetch route map imports them), so the server-side
        #utils alias must resolve here too */
     tsConfig: {
+      vueCompilerOptions: { checkUnknownComponents: true },
       compilerOptions: {
         paths: {
           '#utils/*': ['../server/utils/*'],
@@ -238,30 +263,12 @@ export default defineNuxtConfig({
       },
 
       /**
-       * Fraunces: Editorial headings
-       * @see https://fonts.google.com/specimen/Fraunces
-       */
-      {
-        name: 'Fraunces',
-        weights: [400, 700],
-      },
-
-      /**
        * Plus Jakarta Sans: Body copy + UI
        * @see https://fonts.google.com/specimen/Plus+Jakarta+Sans
        */
       {
         name: 'Plus Jakarta Sans',
         weights: [400, 500, 600, 700],
-      },
-
-      /**
-       * Geist Mono: Code + labels
-       * @see https://fonts.google.com/specimen/Geist+Mono
-       */
-      {
-        name: 'Geist Mono',
-        weights: [400, 500],
       },
     ],
   },
@@ -347,6 +354,10 @@ export default defineNuxtConfig({
   icon: {
     /* Bundle icons server-side for SSR compatibility */
     serverBundle: 'auto',
+    /* These controls mount after hydration and need icons even when the icon API is unavailable. */
+    clientBundle: {
+      icons: ['lucide:sun', 'lucide:sunset', 'lucide:moon', 'lucide:menu', 'lucide:x'],
+    },
   },
 
   /* ─── ESLint ───────────────────────────────────────────────────────────────────────────────────────────────────── */

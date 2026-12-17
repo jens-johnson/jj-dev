@@ -1,23 +1,19 @@
 /**
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  *
- *                                ██        ██                     ▄▄
- *                                ▀▀        ▀▀                     ██
- *                              ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
- *                                ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
- *                                ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
- *                                ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
- *                                ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
- *                             ████▀     ████▀
+ *                                 ██        ██                     ▄▄
+ *                                 ▀▀        ▀▀                     ██
+ *                               ████      ████                ▄███▄██   ▄████▄   ██▄  ▄██
+ *                                 ██        ██               ██▀  ▀██  ██▄▄▄▄██   ██  ██
+ *                                 ██        ██      █████    ██    ██  ██▀▀▀▀▀▀   ▀█▄▄█▀
+ *                                 ██        ██               ▀██▄▄███  ▀██▄▄▄▄█    ████
+ *                                 ██        ██                 ▀▀▀ ▀▀    ▀▀▀▀▀      ▀▀
+ *                              ████▀     ████▀
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
- * █████████████████████████████████████████████████████ auth.d.ts █████████████████████████████████████████████████████
+ * █████████████████████████████████████████████████ #shared/auth.d.ts █████████████████████████████████████████████████
  *
- * Module augmentation for nuxt-auth-utils; types the user profile and session data sealed into the session cookie.
- *
- * ─── SEE ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
- *
- * • https://github.com/atinux/nuxt-auth-utils#typescript
+ * Type augmentation for the user session used by nuxt-auth-utils.
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
@@ -35,7 +31,7 @@ declare module '#auth-utils' {
    * @interface
    */
   interface User {
-    /* The user's Google account email (verified) */
+    /* The email returned by Google for this account */
     email: string;
 
     /* The user's display name from their Google profile */
@@ -49,12 +45,22 @@ declare module '#auth-utils' {
   }
 
   /**
+   * An interface representing the server-only evidence retained from Google sign-in
+   * @global
+   * @interface
+   */
+  interface SecureSessionData {
+    /* Whether Google explicitly verified this session's email address */
+    googleEmailVerified?: boolean;
+  }
+
+  /**
    * An interface representing the top-level session payload, as persisted in the session cookie
    * @global
    * @interface
    */
   interface UserSession {
-    /* A flag set to true when the signed-in email is on the admin allow-list; gates admin-only features */
+    /* A UI hint set when the signed-in email was verified and allow-listed at sign-in */
     isAdmin: boolean;
 
     /* The Unix epoch (ms) at which the session was established. */

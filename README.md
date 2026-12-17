@@ -85,13 +85,12 @@ its own named folder (auto-import names track the full path, e.g. `layout/app-na
 
 ```
 components/
-├── brand/          identity: logo-mark, wordmark
+├── brand/          identity: logo-mark
 ├── containment/    surfaces: card, bento-card
-├── data/           display: status-badge, spark-line
+├── data/           display: category-tag, spark-line
 ├── feedback/       indicators: scroll-progress
 ├── layout/         shell: app-nav, app-footer, auth-button
-├── primitives/     base behaviors: base-hero, base-parallax
-└── widgets/        page sections that compose primitives (home, blog, lab)
+└── widgets/        page sections (home, blog, lab)
 ```
 
 Composables, utilities, server helpers, types, and shared contracts all follow a **barrel-directory** convention:

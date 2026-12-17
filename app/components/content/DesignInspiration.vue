@@ -182,7 +182,7 @@ function preview(nextTheme: TTheme): void {
     <!-- Intro line -->
     <p class="text-caption text-ink-subtle mb-6 font-mono tracking-widest uppercase">
       Three palettes, three moments in light
-      <span class="text-ink-subtle/60 ml-2 tracking-normal normal-case">(click a card to preview live)</span>
+      <span class="text-ink-subtle ml-2 tracking-normal normal-case">(click a card to preview live)</span>
     </p>
 
     <div class="grid gap-5 md:grid-cols-3">
@@ -208,9 +208,9 @@ function preview(nextTheme: TTheme): void {
           <!-- Active indicator; only thing on the image -->
           <span
             v-if="theme === card.theme"
-            class="bg-accent absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-widest text-stone-50 uppercase"
+            class="bg-accent text-bg absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-widest uppercase"
           >
-            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-stone-50" />
+            <span class="bg-bg h-1.5 w-1.5 rounded-full motion-safe:animate-pulse" />
             Active
           </span>
         </div>
@@ -218,9 +218,7 @@ function preview(nextTheme: TTheme): void {
         <!-- Palette + meta -->
         <div class="p-5">
           <!-- Photo credit; tiny caption, low contrast. Uses <span> + display:block to avoid the prose `<p>` overrides. -->
-          <span class="credit-line text-ink-subtle/60 font-mono tracking-wide">
-            {{ card.image.credit }} · Unsplash
-          </span>
+          <span class="credit-line text-ink-subtle font-mono tracking-wide"> {{ card.image.credit }} · Unsplash </span>
 
           <!-- Theme title -->
           <h3 class="font-display text-h5 text-ink mt-2 mb-3 leading-tight font-bold">

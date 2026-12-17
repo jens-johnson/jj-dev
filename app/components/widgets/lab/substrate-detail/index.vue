@@ -46,7 +46,8 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
-import type { IUseSubstrateMetricsReturn } from '~/composables/use-substrate-metrics';
+
+import { useLabHost } from '~/components/widgets/lab/cluster/feeds';
 import type { ISubstrateDevice } from '~/types/substrate';
 import type { ISubstrateInternet, ISubstrateMetricsNode } from '~/types/substrate-metrics';
 
@@ -70,11 +71,7 @@ const props = defineProps<ISubstrateDetailProps>();
  * @internal
  * @constant
  */
-const {
-  data: liveData,
-  state: liveState,
-  updatedLabel: liveUpdated,
-}: IUseSubstrateMetricsReturn = useSubstrateMetrics();
+const { data: liveData, state: liveState, wanPhase, internet, updatedLabel: liveUpdated } = useLabHost();
 
 /* ─── COMPUTED ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -113,7 +110,7 @@ const liveNode: ComputedRef<ISubstrateMetricsNode | null> = computed((): ISubstr
  * @constant
  */
 const liveInternet: ComputedRef<ISubstrateInternet | null> = computed((): ISubstrateInternet | null =>
-  props.device?.kind === 'internet' && liveState.value !== 'offline' ? (liveData.value?.internet ?? null) : null,
+  wanPhase.value === 'live' ? internet.value : null,
 );
 
 /* ─── HANDLERS ───────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -175,7 +172,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
       class="flex flex-1 flex-col gap-5"
     >
       <!-- Header -->
-      <div class="flex items-start gap-3">
+      <div class="flex flex-wrap items-start gap-3">
         <span
           class="flex size-11 shrink-0 items-center justify-center rounded-xl"
           :class="
@@ -190,7 +187,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
           />
         </span>
 
-        <div class="min-w-0 flex-1">
+        <div class="min-w-36 flex-1">
           <p class="text-accent mb-0.5 font-mono text-[10px] tracking-widest uppercase">{{ kindLabel(device.kind) }}</p>
 
           <h3 class="font-display text-h5 text-ink leading-tight font-bold">{{ device.title }}</h3>
@@ -213,7 +210,7 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
             :class="statusOf(device.status).dot"
           />
 
-          <span :class="statusOf(device.status).text">{{ statusOf(device.status).label }}</span>
+          <span :class="statusOf(device.status).text">Inventory · {{ statusOf(device.status).label }}</span>
         </span>
       </div>
 
@@ -234,8 +231,11 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
           <span
             class="text-caption text-accent-secondary inline-flex items-center gap-1.5 font-mono tracking-widest uppercase"
           >
-            <span class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
-            Live
+            <span
+              v-if="liveState === 'live'"
+              class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none"
+            />
+            {{ liveState }}
           </span>
 
           <span
@@ -262,25 +262,32 @@ const connLabel = (kind?: string): string => CONN_LABEL_BY_KIND[kind ?? 'network
 
       <!-- Live internet (the WAN node only) -->
       <div
-        v-if="liveInternet"
+        v-if="device.kind === 'internet'"
         class="border-border bg-bg/40 rounded-xl border p-3"
       >
         <div class="mb-2 flex items-center justify-between">
           <span
-            class="text-caption text-accent-secondary inline-flex items-center gap-1.5 font-mono tracking-widest uppercase"
+            :data-state="wanPhase"
+            class="text-caption text-ink-muted inline-flex items-center gap-1.5 font-mono tracking-widest uppercase"
           >
-            <span class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none" />
-            Live
+            <span
+              v-if="liveInternet"
+              class="bg-accent-secondary size-1.5 animate-pulse rounded-full motion-reduce:animate-none"
+            />
+            {{ wanPhase }}
           </span>
 
           <span
-            v-if="liveUpdated"
+            v-if="liveUpdated && liveInternet"
             class="text-caption text-ink-subtle font-mono"
             >{{ liveUpdated }}</span
           >
         </div>
 
-        <div class="flex flex-wrap gap-x-4 gap-y-1">
+        <div
+          v-if="liveInternet"
+          class="flex flex-wrap gap-x-4 gap-y-1"
+        >
           <span class="text-caption text-ink-muted font-mono">
             Reachable
             <span

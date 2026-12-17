@@ -18,7 +18,10 @@
  *
  * █████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
  */
+import '~/assets/css/writing.css';
+
 import type { TBentoCard } from '~/types/bento';
+import { formatPublicationDate } from '~/utils/writing';
 
 /**
  * The current route; its path keys the content query for this edition
@@ -72,33 +75,16 @@ useSeoMeta({
   ogDescription: edition.value.description,
   ogImage,
 });
-
-/* ─── HELPERS ────────────────────────────────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Formats an ISO date string as a long en-US date (i.e. "August 14, 2026") for the edition header metadata
- * @internal
- * @function
- * @param iso - The ISO date string to format
- * @returns The formatted date
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
 </script>
 
 <template>
   <article
     v-if="edition"
-    class="bg-bg min-h-screen"
+    class="writing min-h-screen"
   >
     <!-- ─── Header ────────────────────────────────────────────────────────────── -->
-    <header class="border-border border-b">
-      <div class="mx-auto max-w-6xl px-6 pt-20 pb-12 md:pt-28">
+    <header class="writing-head">
+      <div class="writing-wrap">
         <!-- Back link -->
         <NuxtLink
           :to="{ path: '/blog', query: { view: 'picks' } }"
@@ -113,25 +99,29 @@ function formatDate(iso: string): string {
 
         <!-- Meta -->
         <div class="mb-6 flex flex-wrap items-center gap-3">
-          <p class="text-caption text-ink-subtle font-mono">{{ formatDate(edition.publishedAt) }}</p>
+          <time
+            class="kicker"
+            :datetime="edition.publishedAt"
+            >{{ formatPublicationDate(edition.publishedAt) }}</time
+          >
 
           <span
             v-if="edition.edition"
             class="text-caption text-ink-subtle font-mono"
           >
-            · {{ edition.edition }}
+            · {{ edition.edition }} edition
           </span>
         </div>
 
         <!-- Title -->
-        <h1 class="font-display text-h2 text-ink mb-4 leading-tight font-bold tracking-tight">
-          {{ edition.title }}
+        <h1>
+          {{ edition.title.split(' ').slice(0, -1).join(' ') }} <em>{{ edition.title.split(' ').at(-1) }}</em>
         </h1>
 
         <!-- Description -->
         <p
           v-if="edition.description"
-          class="font-body text-body-lg text-ink-muted max-w-2xl leading-relaxed"
+          class="intro"
         >
           {{ edition.description }}
         </p>
