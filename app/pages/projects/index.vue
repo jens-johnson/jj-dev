@@ -84,6 +84,12 @@ const { data: projects, error } = await useAsyncData('projects-list', () =>
           </ul>
 
           <div class="flex flex-wrap gap-x-7">
+            <NuxtLink
+              v-if="project.path === '/projects/tie-index'"
+              to="/projects/tie-index"
+              >Explore prototype →</NuxtLink
+            >
+
             <a
               v-if="project.links?.live"
               :href="project.links.live"

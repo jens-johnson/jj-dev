@@ -31,3 +31,4 @@ CHANGELOG.md
 *.min.js
 *.min.css
 .claude/
+.tie-index/

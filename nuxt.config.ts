@@ -50,6 +50,30 @@ const themeBootstrap: string = [
  * @default
  */
 export default defineNuxtConfig({
+  hooks: {
+    /* Check the actual listener before Nitro starts, including CLI host overrides. */
+    listen(server) {
+      const address = server?.address();
+      process.env.JJ_TIE_LOOPBACK =
+        address && typeof address !== 'string' && address.address === '127.0.0.1' ? 'yes' : 'no';
+    },
+  },
+  /* Keep local imports out of Vite file serving alongside its default exclusions. */
+  vite: {
+    server: {
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem,key,p12,pfx,cer,der}',
+          '.npmrc',
+          '.yarnrc.yml',
+          '**/.git/**',
+          '**/.tie-index/**',
+        ],
+      },
+    },
+  },
   /**
    * App-level head metadata; favicon and touch icon links
    * @see https://nuxt.com/docs/4.x/api/nuxt-config#app
